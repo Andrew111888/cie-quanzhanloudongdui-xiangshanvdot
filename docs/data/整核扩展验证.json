@@ -825,8 +825,8 @@
     "terminal": {
       "vdot-ffn-long-terminal.png": {
         "file": "vdot-ffn-long-terminal.png",
-        "sha256": "188ee99c54d2b39568be899f35449b44a8ee8976dc830f9d77d63ba5bb45e9bd",
-        "method": "Local Ghostty window capture in the original Catppuccin Macchiato theme",
+        "sha256": "944e3e9223e73d20fa8f0179e0599540dce9e7ad951becb109ecdfd2a3cf12d1",
+        "method": "Ghostty window captured on the local GNOME desktop with the user theme",
         "source_log_sha256": {
           "vdot4.log": "6ba0aa345838f836ac2d914dd7186b86790ee281886a7061e10b49b814e8c230",
           "rvv-gather.log": "ef2e453df3d8ef81bcbb13d2f5c6f7e6021e6fdb2ddb04244eec39b91099d67d",
@@ -837,8 +837,8 @@
       },
       "vdot-default-config-terminal.png": {
         "file": "vdot-default-config-terminal.png",
-        "sha256": "38d6dba793701d74b06380cafbd3e3db19379ba79e293b2f1bebbd3fd882068d",
-        "method": "Local Ghostty window capture in the original Catppuccin Macchiato theme",
+        "sha256": "fd2ee0e53d07bd870974ba0434665895b2e20cb24b812a4d04876008adef4330",
+        "method": "Ghostty window captured on the local GNOME desktop with the user theme",
         "source_log_sha256": {
           "basic.log": "009cc3a94db00e7ad46e92d2dbc1c4182c6f7fc3b153d98ebded47620938ed0e",
           "int4.log": "f1b8eb99acd43ae471aa4ea015956724f67ead4a1f7094d9d1c901c7fd82bc61",
