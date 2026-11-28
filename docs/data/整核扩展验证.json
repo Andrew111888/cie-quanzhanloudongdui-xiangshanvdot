@@ -1,0 +1,852 @@
+{
+  "models": {
+    "MinimalConfig": {
+      "core_sha": "113982a74c46299fa0bec5086d44afc6d0bcda49",
+      "emu_sha256": "8b6220217cd62663d46f6aae76c6a10f7057e96fdc736b3e22e0e0d26e202aa7"
+    },
+    "MinimalVdotWakeupConfig": {
+      "core_sha": "5f0794d54f81e3492bd0778142d629fae6f2f811",
+      "emu_sha256": "d54ba97846a232fbab49318f6522dd357dc178417f72fbe96646a9f682345ed5"
+    },
+    "DefaultConfig": {
+      "core_sha": "5f0794d54f81e3492bd0778142d629fae6f2f811",
+      "emu_sha256": "3b2b4feffa88fc0fc7db5356d9ccfa4669c16e2613be59be806a1bd2a2f108dc"
+    }
+  },
+  "inputs": {
+    "reference_sha256": "e93b4cbe878229920d7ecf4fce0019b009df3fee924218090fcfdadcdba32266",
+    "nemu_sha256": "e4da75355c30a9206b6d17b7fd8c6c7768530568f58e39dc37934587efc4edb2",
+    "flash_sha256": "12b791f69e01db906377cac6d6b15c4cce7cd09c226515f181f7687186f786bd",
+    "compiler": "riscv64-unknown-elf-gcc (gc891d8dc23e) 13.2.0"
+  },
+  "ffn": {
+    "checkpoint_sha256": "b0a507e7ad0f626624f17112325e66691f9076d622e1d3274d103d00299f2696",
+    "layer": 0,
+    "token": 1,
+    "position": 0,
+    "shapes": {
+      "w1": [
+        172,
+        64
+      ],
+      "w3": [
+        172,
+        64
+      ],
+      "w2": [
+        64,
+        172
+      ]
+    },
+    "weight_group": 32,
+    "tile_rows": 8,
+    "group_dots": 1072,
+    "max_abs_quantization_error": 0.17392337322235107,
+    "relative_l2_quantization_error": 0.07001325800262181,
+    "input_sha256": "d93ff9fe3f00ef654c0406f69e81feacaafe777198f63d612f80edab2549921b",
+    "upstream_fp32_check": {
+      "upstream": "350e04fe35433e6d2941dce5a1f53308f87058eb",
+      "identical_attention_residual_words": 64,
+      "ffn_output_words": 64,
+      "relative_l2": 0.07001325800262181,
+      "max_absolute_error": 0.17392337322235107,
+      "input_and_output_sha256": "ef0ff883a4ae7a9ed681495c8d2aaf3656849a61be4b76e75d5ddf5dd4bf40c2"
+    }
+  },
+  "early_wakeup_patch_sha256": "366ef540aa747ef38a944c2ba0dc635bb963eadd8cc3ff4081f98cc2891bb803",
+  "case_runs": 46,
+  "cycle_samples": 320,
+  "runs": [
+    {
+      "model": "MinimalConfig",
+      "suite": "long",
+      "cases": [
+        {
+          "name": "int8_1024",
+          "result": "INT8_PASS,1024,310684",
+          "sha256": {
+            "test.bin": "a72ea558a3b9af5426c8b69ca54c577deadb0db5fd9c88cade2ce7ce5a8ff1cb",
+            "test.dis": "22c94f110513f97cac318c4dca0b1a865a8dbfbe4f0d08f85a2c48cc0b023a6e",
+            "nemu.log": "e56630bade02a0b480862cd85458d832802bd0817c30d1f49ca28cd157a45edb",
+            "rtl.log": "fe19663ca40e326716a543b7da1fc7dbdca077281a06f8e61e2d8bb92acfdb6d"
+          }
+        },
+        {
+          "name": "int8_4096",
+          "result": "INT8_PASS,4096,724066",
+          "sha256": {
+            "test.bin": "571087399f8005271d8eb8fc7fdc31e34a4b3225974d3b7d3e7a4193a4f9cc6e",
+            "test.dis": "363b15ff6f433b4039fef7129e765aa45e312400fe000bbf6025d8b434ba7632",
+            "nemu.log": "d41dafbb6eee77cd0780f5715301d08acbd356054e767e93bb0edff3774836e6",
+            "rtl.log": "6f9c9a7b05a4aa6bdac8460ce6e90ae4eec37eca1f56a28bd985aa157cb16b59"
+          }
+        },
+        {
+          "name": "int8_4099",
+          "result": "INT8_PASS,4099,734882",
+          "sha256": {
+            "test.bin": "51c59397f1cc96bdef5234dc04ebfda3cf1d8008b2bd3935d3579f7b0acd8b58",
+            "test.dis": "64326d8aaafcadafaf95198b2183e7571d91d14ae82386d29af755322e734351",
+            "nemu.log": "3ee7e8a80b86cbe87d9ced5b77e48cb4940d9e543c8ff4bdd0d11690830e86d2",
+            "rtl.log": "2fe543fbdc5545d1a8681ae21225d48d8c5e5ce3539750f593e612184d3eef67"
+          }
+        },
+        {
+          "name": "int8_512",
+          "result": "INT8_PASS,512,211427",
+          "sha256": {
+            "test.bin": "16f78cb2504bbb768e2c666b51b3921057ad9956f1e66f3df13be8eaf982bae1",
+            "test.dis": "9544780e9e61c9b3b221c8140f1ef483a66a655e7e802ca08b86643a0a37f0dd",
+            "nemu.log": "436ddb34b742e2d0c5db6aee09b7c3a0d9b9056a007d0d6328c8a0462fb484f3",
+            "rtl.log": "ca957b0bed79abb034c1f7eed7e31159bf6c76ef9f23e86891c2f896a2b49786"
+          }
+        },
+        {
+          "name": "int8_tails",
+          "result": "INT8_PASS,84,252",
+          "sha256": {
+            "test.bin": "5503ccbf2c36ff9cf5ee41681a859af859fe643a5f82b04044dc39ac3003e5f9",
+            "test.dis": "74bc965b2fede748c3b947946a27d53824b33ac917cc42794706539c5138245f",
+            "nemu.log": "2ae63b6d5491b58cafd5b9f6b06bec0a49d9251b10ba5adfa858df7b555af146",
+            "rtl.log": "11ae8a0370a4ded1aa52c9adb265babb4db9554488bf5db2fb58df059f621db0"
+          }
+        }
+      ],
+      "source_sha256": {
+        "examples/vdot_long_int8.S": "f10e59c12e2104c2afdb4172eed009ed9b00388e6fbe4dc34e8ab86619e770af",
+        "examples/vdot_long_int8_check.c": "702e914333a6be5def24068bd1a32d5c1a9e249db64309b3cf15c9baf586c82a",
+        "scripts/acc_benchmark_common.py": "06623996053b59c63984c7f79609821319ca096494d262d0b3c29278f449863d",
+        "scripts/run_vdot_followup.py": "44bf6cc83f9982574d3287cc84a12b6f2eaf5b1126180f7269d4fe6fca30882c",
+        "scripts/run_vdot_peer.py": "443008c9c10b34872435a9f284d9d383af5db695fa6c154205899bd0c08ed97a",
+        "scripts/run_vector_dot.py": "7a720c9556a1a3144764a175ce3676d7d6d45d33dcf33225c031ba513ccd3a97",
+        "workloads/console.h": "d104a747b9592229154b5696854b7df63f45e647acfad39888573d8c31f7ed58",
+        "workloads/link.ld": "1c6dd14937e88ae5e5ea0fa95cd3b4abfe9b0c3121caa9c8b1605380cdfd5d8a",
+        "workloads/start.S": "3c8cc301c699d2e2eb2a605353b5f91b3f2d9e03f723f7e2ef5d9ff1da2a7883"
+      }
+    },
+    {
+      "model": "MinimalConfig",
+      "suite": "wakeup",
+      "cases": [
+        {
+          "name": "wakeup",
+          "result": "WAKEUP_PASS,820895949",
+          "sha256": {
+            "test.bin": "889fb619a3ef6d6fbd0ed31280d4c487f63c4b453ef6648159a53f784bc2e78d",
+            "test.dis": "6ce7d82db1081bf7d4e93fbd64ac24bb64ae11c26a68c4acbcb65aad96f49b27",
+            "nemu.log": "4507b81a50317fd63f225c7940a5c4fc04e2c76c18f35e1fb5d239e041545c9e",
+            "rtl.log": "d81dca1aa867e44386cc4c11b4b8a2a121d94b81b920238ee428d628f24bee18"
+          }
+        }
+      ],
+      "source_sha256": {
+        "examples/vdot_wakeup.S": "520bb1009ec2aa3596b3db59a4b5898bb0c738486e8e1b3025514dbd722a9da5",
+        "examples/vdot_wakeup_check.c": "6cc2dcd540625d3d5afc1f7425bd9d2a82ae406a78ae4903826a11c26e30226f",
+        "scripts/acc_benchmark_common.py": "06623996053b59c63984c7f79609821319ca096494d262d0b3c29278f449863d",
+        "scripts/run_vdot_followup.py": "44bf6cc83f9982574d3287cc84a12b6f2eaf5b1126180f7269d4fe6fca30882c",
+        "scripts/run_vdot_peer.py": "443008c9c10b34872435a9f284d9d383af5db695fa6c154205899bd0c08ed97a",
+        "scripts/run_vector_dot.py": "7a720c9556a1a3144764a175ce3676d7d6d45d33dcf33225c031ba513ccd3a97",
+        "workloads/console.h": "d104a747b9592229154b5696854b7df63f45e647acfad39888573d8c31f7ed58",
+        "workloads/link.ld": "1c6dd14937e88ae5e5ea0fa95cd3b4abfe9b0c3121caa9c8b1605380cdfd5d8a",
+        "workloads/start.S": "3c8cc301c699d2e2eb2a605353b5f91b3f2d9e03f723f7e2ef5d9ff1da2a7883"
+      }
+    },
+    {
+      "model": "MinimalConfig",
+      "suite": "regression",
+      "cases": [
+        {
+          "name": "acc_illegal_precedence",
+          "result": "ACC_PRECEDENCE_PASS cases=48 failures=0 checksum=201326592",
+          "sha256": {
+            "test.bin": "d98312b7465f0c9a94d9b0b47f3e9369c6a0331a44ae37e949232a08d477f820",
+            "test.dis": "52505177d9baa23bd3a4b77189a9763a0c0f2579f7df11890047350f668ddb70",
+            "nemu.log": "ae61cd1e97db9b62eab64f485febd2dc9f37d75f028afc60f295d2040b4f2f84",
+            "rtl.log": "fe6c96141f0da563b8234d948d54af11c5bb22e0a1f6518498d97d12af2312c2"
+          }
+        },
+        {
+          "name": "acc_pipeline",
+          "result": "ACC_PIPELINE_PASS bursts=64 acc_instructions=1664 taken=36 not_taken=28 checksum=2107511945",
+          "sha256": {
+            "test.bin": "d8677de8471df22791b1cb28a2cacec1b0126cf9143acdf1fbee5177525d6611",
+            "test.dis": "fe95eec33655361a354019b3717a2a6a1a9154a0be0977e13de214fbf3d590df",
+            "nemu.log": "4bafebe1e2e8909bfe7dcfefd8d78b4de632a34e0db6a441c9c4055b2dba6608",
+            "rtl.log": "6301e42265429a5c89be9c448eab9196e5ffbf06092e988fd90ffd312fc7d0e4"
+          }
+        },
+        {
+          "name": "acc_registers",
+          "result": "ACC_REGISTERS_PASS forms=6 policies=2 v0_v31_and_aliases=1",
+          "sha256": {
+            "test.bin": "dd0eba56406aae449cd3e5c7074707a6a2e7bc516d84289f3d1b25d6750415b5",
+            "test.dis": "d28f95ca1fb992540de6c967ce6c3185d4cd03aac383f5d1bdbecfa32f963e51",
+            "nemu.log": "5dacf1057fd45c7ae34e1563680c2360f95452f017d24a7bc6f133f706106cad",
+            "rtl.log": "375c2588619f53a49ed0af317d38b5228f2c176821523c1ee98ef1eb4a540208"
+          }
+        },
+        {
+          "name": "rvv_multiply",
+          "result": "VDOT2_RVV_PASS,72,2682843437",
+          "sha256": {
+            "test.bin": "664387047120cb3798847c0da420ad230594e97e6e4d52618cbeff3eaa2f664d",
+            "test.dis": "cbd2e6774748fcf703a19ac2c06c19f2ed8e8921908ee0fac5a0a7a2d15a9081",
+            "nemu.log": "f57442b15161fe2d8d75c9d32337dd0bfcfeb7fb974fe119785bffc534f3605d",
+            "rtl.log": "18b300d367bfab1b6ffe9145e4dc6429cfacde7fba09a9b750d08d9804d39e42"
+          }
+        },
+        {
+          "name": "vdot_basic",
+          "result": "VDOT_BASIC_PASS directed_cases=6",
+          "sha256": {
+            "test.bin": "3de205460e1e9671f9bf24739f998d0fcbebba3d9d49b08f6eacd3b365dcf94c",
+            "test.dis": "a9c52db91f5e72777ccdfa9dc17646e9038304b71835bd881bc679d7291154a8",
+            "nemu.log": "f1934d2f600dcdf6c27f52cf796b37742982de30ea2f49a3988aeb42b70d3afa",
+            "rtl.log": "fc7fb0fd71490d20976e36fa0425b58795d395fb1bf6a3f2ff30f4a6b977ffad"
+          }
+        },
+        {
+          "name": "vdot_control",
+          "result": "VDOT_CONTROL_PASS rounds=40 custom_committed=200 standard_mac_committed=80 odd=24 even=16 checksum=3920997860",
+          "sha256": {
+            "test.bin": "6890620f5f67d3c012685965a88cf45919d45926569bb885e92624aea3a6eda2",
+            "test.dis": "c9841ba5770255fa1ea5c1564bf78f8a4af016b7318bf45cac078abb8a189ec5",
+            "nemu.log": "1d47977387638a0d2e65f4fb8cecc200791f2be6c707a75f4e0a191d596347f5",
+            "rtl.log": "d246ee4ac664b9f820ad1dc6065f5e809ed55fe46a8e5757ca29e31f41599261"
+          }
+        },
+        {
+          "name": "vdot_wakeup_mask",
+          "result": "VF_MASK_PASS",
+          "sha256": {
+            "test.bin": "84e1e6b1470127206db52c55b6b7bc76d7d36df1fc1873879204d861c7ac5852",
+            "test.dis": "5afc8850d7614c6f90aac20097071f42bbe42ec3ff0a30bd88dd2ed486b63f6c",
+            "nemu.log": "3b919ee9fee5aa451b89e45b29b95b65497e30c21e8f68179a828d6f16b0c759",
+            "rtl.log": "8bf7de3ad81732ceb41d514bdd6a7a48a5d61973f52c0e7717c319c27ba57530"
+          }
+        },
+        {
+          "name": "vdot_int4",
+          "result": "VDOT4_PASS cases=5 faults=8 signature=2272074609 failures=0",
+          "sha256": {
+            "test.bin": "7e167d063b8a0563343b8ae29acf85d2d65697f5dd925d8d4c90be10be242991",
+            "test.dis": "0689e3804023c079a66e3b4bdbeab29fc598e272a65632f4adafcab8aaa862dd",
+            "nemu.log": "c3596114408e076375b82b7b684f94104b26fcdccd2b45bc5bbe284335e09502",
+            "rtl.log": "4278696c5a5c99c6a6abb4f9b8c24fd493f165f2aaec8d43b5fff9e054f0ab4b"
+          }
+        }
+      ],
+      "source_sha256": {
+        "examples/acc_illegal_precedence.c": "6f973dc55ad0e0d5947b8512d6ccd6d9be83d0f898a3766233269fe7bd037f49",
+        "examples/acc_pipeline.c": "3465bef743b8f2521ed6cf7d512b848470fb9030ceda87487e5b8353b94c3ed2",
+        "examples/acc_registers.c": "10b59fb9789bf721ba57774637a11fe475420459009258a1cf69f3f1b077fb3e",
+        "examples/rvv_multiply.c": "7275382a35fc34da8a58943aaa0f63b6fc76bf43ffa06adc4ab1c60e21316efc",
+        "examples/vdot_basic.c": "6273242273021d86b9c3203d82b12d60b62f35886c8f086187ccfcb1f0233a00",
+        "examples/vdot_control.c": "26ba8f2d697ca32feee8b61fede148aed570ede8d2ff73bca6e8f98a16b2389e",
+        "examples/vdot_wakeup_mask.c": "b5c82371fef883c683703bd921706f26a5942896bb5e725ae5ae80dd734780f6",
+        "scripts/acc_benchmark_common.py": "06623996053b59c63984c7f79609821319ca096494d262d0b3c29278f449863d",
+        "scripts/run_vdot_followup.py": "44bf6cc83f9982574d3287cc84a12b6f2eaf5b1126180f7269d4fe6fca30882c",
+        "scripts/run_vdot_peer.py": "acd8d7353c4b43ee0d00e1e282c89748b85ff9140942ce31bab986440f557737",
+        "scripts/run_vector_dot.py": "7a720c9556a1a3144764a175ce3676d7d6d45d33dcf33225c031ba513ccd3a97",
+        "workloads/console.h": "d104a747b9592229154b5696854b7df63f45e647acfad39888573d8c31f7ed58",
+        "workloads/link.ld": "1c6dd14937e88ae5e5ea0fa95cd3b4abfe9b0c3121caa9c8b1605380cdfd5d8a",
+        "workloads/start.S": "3c8cc301c699d2e2eb2a605353b5f91b3f2d9e03f723f7e2ef5d9ff1da2a7883"
+      },
+      "int4_source_sha256": {
+        "examples/vdot_int4.c": "64d76a981219c62cee68274dc266fea80568a5929efc7213c3ede8908b65b0d0",
+        "scripts/acc_benchmark_common.py": "06623996053b59c63984c7f79609821319ca096494d262d0b3c29278f449863d",
+        "scripts/run_vdot_followup.py": "44bf6cc83f9982574d3287cc84a12b6f2eaf5b1126180f7269d4fe6fca30882c",
+        "scripts/run_vdot_peer.py": "0cbaaadbe33d961dd3d8c5ab1c903dcbae2c93d919edae1310269c0aab5a1dfd",
+        "scripts/run_vector_dot.py": "7a720c9556a1a3144764a175ce3676d7d6d45d33dcf33225c031ba513ccd3a97",
+        "workloads/console.h": "d104a747b9592229154b5696854b7df63f45e647acfad39888573d8c31f7ed58",
+        "workloads/link.ld": "1c6dd14937e88ae5e5ea0fa95cd3b4abfe9b0c3121caa9c8b1605380cdfd5d8a",
+        "workloads/start.S": "3c8cc301c699d2e2eb2a605353b5f91b3f2d9e03f723f7e2ef5d9ff1da2a7883"
+      }
+    },
+    {
+      "model": "MinimalConfig",
+      "suite": "ffn",
+      "cases": [
+        {
+          "name": "rvv_gather",
+          "result": "FFN_PASS,64,172,3974066088",
+          "sha256": {
+            "test.bin": "ff85cb7930e1ce740cbfcf8f584d3bcc472406c39773cb5e351b1681dfd31b51",
+            "test.dis": "8e1663d50c93aeda660f4b153f57089c4c03374bd37b3553e3cd898bf0f7c9a6",
+            "nemu.log": "44dde0e56fb4750366efb5c5979a93749546642a74b569e19a15ba32de148bed",
+            "rtl.log": "ef2e453df3d8ef81bcbb13d2f5c6f7e6021e6fdb2ddb04244eec39b91099d67d"
+          }
+        },
+        {
+          "name": "rvv_segmented",
+          "result": "FFN_PASS,64,172,3974066088",
+          "sha256": {
+            "test.bin": "16e8e637891eec274c0f97919a0331b56a1c6bced561265a108fbffcf65ee111",
+            "test.dis": "695388555bad6b46eae5abfc029872a28f5e0ead76b69e01eed04f4e480d1ccf",
+            "nemu.log": "a17811122e8e4a91a2282bb516d93f4a127a52cade38908bf3017d61025d72a9",
+            "rtl.log": "4b7039739393afe5fadb5092a771a754f768e4b0a87417d51c04aae529afb59a"
+          }
+        },
+        {
+          "name": "rvv_unit_stride",
+          "result": "FFN_PASS,64,172,3974066088",
+          "sha256": {
+            "test.bin": "dd183e6f68faad06170924aefafd3e3bf193b3e047e031773623746cad56774d",
+            "test.dis": "a501dcef79c0abfd94b29cf12b9996d059db8e8747101ca710f3342bcbb029e4",
+            "nemu.log": "20f1f4e196a5ecf233979ffb1032ba59323878759b501a7a463d2aa9cd092784",
+            "rtl.log": "f18d7bcd1f36d8db14936a1e6c70181143f5334e5daf129974f27a1517a9b231"
+          }
+        },
+        {
+          "name": "vdot4.acc",
+          "result": "FFN_PASS,64,172,3974066088",
+          "sha256": {
+            "test.bin": "a816183756c8b3fedf213b1ff4c9d4f51fba74bebf198f53086d5094bed1276c",
+            "test.dis": "3e6c89554fcefd2f3248903b9a2a9afa8aae4150bf1da1bb02b3fd07e21670aa",
+            "nemu.log": "941bdab8d97daeb2cf0807917aa9122fe5276a413fdef301b718656956ac70fc",
+            "rtl.log": "6ba0aa345838f836ac2d914dd7186b86790ee281886a7061e10b49b814e8c230"
+          }
+        }
+      ],
+      "source_sha256": {
+        "examples/gemv_int4.S": "f71bce04f2e94df191c3be88c0d6a7eadb2fb92dcda6848b07f6bda6c5517bc4",
+        "examples/gemv_segmented.S": "e05f1623cce13fc8637ee34663b5b87b4bb3812c52326a6404107e1e204a431a",
+        "examples/stories_ffn.c": "0cb21452a0a9c840014c9b1779328b370fc04afa0f8d3919b6ccaa41ba3d23a9",
+        "scripts/acc_benchmark_common.py": "06623996053b59c63984c7f79609821319ca096494d262d0b3c29278f449863d",
+        "scripts/run_vdot_followup.py": "44bf6cc83f9982574d3287cc84a12b6f2eaf5b1126180f7269d4fe6fca30882c",
+        "scripts/run_vdot_peer.py": "443008c9c10b34872435a9f284d9d383af5db695fa6c154205899bd0c08ed97a",
+        "scripts/run_vector_dot.py": "7a720c9556a1a3144764a175ce3676d7d6d45d33dcf33225c031ba513ccd3a97",
+        "scripts/stories_ffn.py": "97090846cdccdfe0ae9c19a45172697115d19ca1a6b5178f4f916c39ba76832f",
+        "workloads/console.h": "d104a747b9592229154b5696854b7df63f45e647acfad39888573d8c31f7ed58",
+        "workloads/link.ld": "1c6dd14937e88ae5e5ea0fa95cd3b4abfe9b0c3121caa9c8b1605380cdfd5d8a",
+        "workloads/start.S": "3c8cc301c699d2e2eb2a605353b5f91b3f2d9e03f723f7e2ef5d9ff1da2a7883"
+      }
+    },
+    {
+      "model": "MinimalVdotWakeupConfig",
+      "suite": "long",
+      "cases": [
+        {
+          "name": "int8_1024",
+          "result": "INT8_PASS,1024,310684",
+          "sha256": {
+            "test.bin": "a72ea558a3b9af5426c8b69ca54c577deadb0db5fd9c88cade2ce7ce5a8ff1cb",
+            "test.dis": "cd4302d8e977e6fe1d3f76eeb43c665d41d8e85297a7d087c14d5199ec8922cd",
+            "nemu.log": "78ccc3f2771a0c4ea7239e31f59a4a97bc64dada500c5c3b230593c35c7cdf95",
+            "rtl.log": "39c1c218166f0dcdc5ebf4a1adf92bad825b6a46caca6e9cb0ef7461209edcaf"
+          }
+        },
+        {
+          "name": "int8_4096",
+          "result": "INT8_PASS,4096,724066",
+          "sha256": {
+            "test.bin": "571087399f8005271d8eb8fc7fdc31e34a4b3225974d3b7d3e7a4193a4f9cc6e",
+            "test.dis": "86a437e7bf398fc3368f9720a726c1d20bd12ec747b0dfdb624ced974f8cf5e6",
+            "nemu.log": "8ecd9e7c88c2d1ad68101e0ada0d9aec8e9408146dc7c844c9b6ef34c5aa96c6",
+            "rtl.log": "f50ae11d1711dc30ef998e93484ae989d8ccdb8fe4122b09ec7a2b059fe700ed"
+          }
+        },
+        {
+          "name": "int8_4099",
+          "result": "INT8_PASS,4099,734882",
+          "sha256": {
+            "test.bin": "51c59397f1cc96bdef5234dc04ebfda3cf1d8008b2bd3935d3579f7b0acd8b58",
+            "test.dis": "78588a342ce5ce78689056487e6a2bfc464d137ec8e7d57a218274f68bc818b6",
+            "nemu.log": "041b965ccaa90f00b98497a7c74fcf8b8f2c49cd8ad239d45eaed095ce8d3707",
+            "rtl.log": "9e122168883fe8dc89fe66b22aec044794ea337c9a6d27cea829feb90aa9fc99"
+          }
+        },
+        {
+          "name": "int8_512",
+          "result": "INT8_PASS,512,211427",
+          "sha256": {
+            "test.bin": "16f78cb2504bbb768e2c666b51b3921057ad9956f1e66f3df13be8eaf982bae1",
+            "test.dis": "b58c6538685b816bfbbdec2403edf46692e718c38dd724634140e9214d65a22a",
+            "nemu.log": "1d5ca2b821ec8dce35ce656a91414a41e5e42482d866d9e03a0d108ac0bf4432",
+            "rtl.log": "21059fb9094bc5d376452c16a89e2d5ab23e86beadad41ae0228ca8ec794c4ac"
+          }
+        },
+        {
+          "name": "int8_tails",
+          "result": "INT8_PASS,84,252",
+          "sha256": {
+            "test.bin": "5503ccbf2c36ff9cf5ee41681a859af859fe643a5f82b04044dc39ac3003e5f9",
+            "test.dis": "87747dac0d32ebd8efc7e924444409bdce0f3d7a3429492d2fbe853c8e3674d8",
+            "nemu.log": "aeaeeb56d37669a809bd72c6073d5d8047c16dea9976e7d4a2ec352f94c50f6b",
+            "rtl.log": "2f38f1f1caddfd2ccfd492366c1bf42ebbb3161398ca19f7bb7915071cd5857f"
+          }
+        }
+      ],
+      "source_sha256": {
+        "examples/vdot_long_int8.S": "f10e59c12e2104c2afdb4172eed009ed9b00388e6fbe4dc34e8ab86619e770af",
+        "examples/vdot_long_int8_check.c": "702e914333a6be5def24068bd1a32d5c1a9e249db64309b3cf15c9baf586c82a",
+        "scripts/acc_benchmark_common.py": "06623996053b59c63984c7f79609821319ca096494d262d0b3c29278f449863d",
+        "scripts/run_vdot_followup.py": "44bf6cc83f9982574d3287cc84a12b6f2eaf5b1126180f7269d4fe6fca30882c",
+        "scripts/run_vdot_peer.py": "acd8d7353c4b43ee0d00e1e282c89748b85ff9140942ce31bab986440f557737",
+        "scripts/run_vector_dot.py": "7a720c9556a1a3144764a175ce3676d7d6d45d33dcf33225c031ba513ccd3a97",
+        "workloads/console.h": "d104a747b9592229154b5696854b7df63f45e647acfad39888573d8c31f7ed58",
+        "workloads/link.ld": "1c6dd14937e88ae5e5ea0fa95cd3b4abfe9b0c3121caa9c8b1605380cdfd5d8a",
+        "workloads/start.S": "3c8cc301c699d2e2eb2a605353b5f91b3f2d9e03f723f7e2ef5d9ff1da2a7883"
+      }
+    },
+    {
+      "model": "MinimalVdotWakeupConfig",
+      "suite": "wakeup",
+      "cases": [
+        {
+          "name": "wakeup",
+          "result": "WAKEUP_PASS,820895949",
+          "sha256": {
+            "test.bin": "889fb619a3ef6d6fbd0ed31280d4c487f63c4b453ef6648159a53f784bc2e78d",
+            "test.dis": "17796ab34c3892cc3ce9055e00bdd1a9ef316570c711fce26831d7cd32e6b3ba",
+            "nemu.log": "cf4662c4463b07ad7f1c77831cb6f7a7ef5a7741956f868d75e5b0e2be5f2095",
+            "rtl.log": "0e2fc559c1d8e233f7b2540271f49e4ad9da38fd63443066341f5af06c4b58a1"
+          }
+        }
+      ],
+      "source_sha256": {
+        "examples/vdot_wakeup.S": "520bb1009ec2aa3596b3db59a4b5898bb0c738486e8e1b3025514dbd722a9da5",
+        "examples/vdot_wakeup_check.c": "6cc2dcd540625d3d5afc1f7425bd9d2a82ae406a78ae4903826a11c26e30226f",
+        "scripts/acc_benchmark_common.py": "06623996053b59c63984c7f79609821319ca096494d262d0b3c29278f449863d",
+        "scripts/run_vdot_followup.py": "44bf6cc83f9982574d3287cc84a12b6f2eaf5b1126180f7269d4fe6fca30882c",
+        "scripts/run_vdot_peer.py": "acd8d7353c4b43ee0d00e1e282c89748b85ff9140942ce31bab986440f557737",
+        "scripts/run_vector_dot.py": "7a720c9556a1a3144764a175ce3676d7d6d45d33dcf33225c031ba513ccd3a97",
+        "workloads/console.h": "d104a747b9592229154b5696854b7df63f45e647acfad39888573d8c31f7ed58",
+        "workloads/link.ld": "1c6dd14937e88ae5e5ea0fa95cd3b4abfe9b0c3121caa9c8b1605380cdfd5d8a",
+        "workloads/start.S": "3c8cc301c699d2e2eb2a605353b5f91b3f2d9e03f723f7e2ef5d9ff1da2a7883"
+      }
+    },
+    {
+      "model": "MinimalVdotWakeupConfig",
+      "suite": "regression",
+      "cases": [
+        {
+          "name": "acc_illegal_precedence",
+          "result": "ACC_PRECEDENCE_PASS cases=48 failures=0 checksum=201326592",
+          "sha256": {
+            "test.bin": "d98312b7465f0c9a94d9b0b47f3e9369c6a0331a44ae37e949232a08d477f820",
+            "test.dis": "3f4d37f15b240382e166cbe6806b350a4d09d0c2e6f5e02728fe75e9e1d21c23",
+            "nemu.log": "33e59d5839af0b0fa58411a6b18f98945c847a0c2c7f53e2d14eed0e8858395d",
+            "rtl.log": "acaa0b5e7c3f89c9ef5c9dade3385afb5eb291da9c9f19014a5f6b2ab5a8980c"
+          }
+        },
+        {
+          "name": "acc_pipeline",
+          "result": "ACC_PIPELINE_PASS bursts=64 acc_instructions=1664 taken=36 not_taken=28 checksum=2107511945",
+          "sha256": {
+            "test.bin": "d8677de8471df22791b1cb28a2cacec1b0126cf9143acdf1fbee5177525d6611",
+            "test.dis": "307c5b0227636365225042dbdd3c63a238f17a5022b85442ad42566d4feaab88",
+            "nemu.log": "7f4b6908ac7c5bd974013cd7d529faf5cf831dd58f088ef89b29ae615f954bbb",
+            "rtl.log": "8e1865592d828374d4b21962d3b69bc7eb476a9156804ddee8fd0cd23eb83039"
+          }
+        },
+        {
+          "name": "acc_registers",
+          "result": "ACC_REGISTERS_PASS forms=6 policies=2 v0_v31_and_aliases=1",
+          "sha256": {
+            "test.bin": "dd0eba56406aae449cd3e5c7074707a6a2e7bc516d84289f3d1b25d6750415b5",
+            "test.dis": "dd029bd348ceeb1ce007030f16a14f1dd107ecbbe6829baba9885218584c370a",
+            "nemu.log": "513d14184a6a827fecfad724012142d845cd4d1c12a6a964099eb211c26981b2",
+            "rtl.log": "c1696baac054182bac0b270555ae5f1cb262adcd0d6fe126756c552dfd23d7e7"
+          }
+        },
+        {
+          "name": "rvv_multiply",
+          "result": "VDOT2_RVV_PASS,72,2682843437",
+          "sha256": {
+            "test.bin": "664387047120cb3798847c0da420ad230594e97e6e4d52618cbeff3eaa2f664d",
+            "test.dis": "884e524992b34fdf6c209378daf67e53e234aba5bdf02d9d42f9823e09cceb44",
+            "nemu.log": "0bdb58f186922e40787e8ca5460e036dd20c87e61670be68fa52eaac416996ac",
+            "rtl.log": "956ba121ac771783ec6e8608529592c8ccf66ebb984e157367adb2fac0028f90"
+          }
+        },
+        {
+          "name": "vdot_basic",
+          "result": "VDOT_BASIC_PASS directed_cases=6",
+          "sha256": {
+            "test.bin": "3de205460e1e9671f9bf24739f998d0fcbebba3d9d49b08f6eacd3b365dcf94c",
+            "test.dis": "7ef975b49450a2bd404eade47b5b292a5b0c1e724e0ef61991d89b85b9e44897",
+            "nemu.log": "aae833f0349e9636620a20ae98a8c3ee67f7f9ae52c64014220110c09ac15746",
+            "rtl.log": "f6ca8a5041840409c62977649d025fd9d882f0f9d3bceb5f94baf51705e01f68"
+          }
+        },
+        {
+          "name": "vdot_control",
+          "result": "VDOT_CONTROL_PASS rounds=40 custom_committed=200 standard_mac_committed=80 odd=24 even=16 checksum=3920997860",
+          "sha256": {
+            "test.bin": "6890620f5f67d3c012685965a88cf45919d45926569bb885e92624aea3a6eda2",
+            "test.dis": "0450f3c98ecd1a2ca15507f62fb5acba02ec481d594a60a3ef26e1ff21c18f5c",
+            "nemu.log": "f0d39aed172db7e2dfd8970ef21912ac52c281f71eba1356927019e9808222bb",
+            "rtl.log": "3282b50bd4159be1269f4b75ec4afbdb008c9d1d081e253c94d50bee996a53b1"
+          }
+        },
+        {
+          "name": "vdot_wakeup_mask",
+          "result": "VF_MASK_PASS",
+          "sha256": {
+            "test.bin": "84e1e6b1470127206db52c55b6b7bc76d7d36df1fc1873879204d861c7ac5852",
+            "test.dis": "ee218020ce6e093b1b518f117c570a90b590d85963f472026ddc2eac651b7877",
+            "nemu.log": "32d74c3c70a60a8b2107f2e7711b942d317007c55c3997fec5659a627d8dc24c",
+            "rtl.log": "2b71728895ce7b294283254c8d15cfa01468ad48eb23030bc4df60535966ca96"
+          }
+        },
+        {
+          "name": "vdot_int4",
+          "result": "VDOT4_PASS cases=5 faults=8 signature=2272074609 failures=0",
+          "sha256": {
+            "test.bin": "7e167d063b8a0563343b8ae29acf85d2d65697f5dd925d8d4c90be10be242991",
+            "test.dis": "0689e3804023c079a66e3b4bdbeab29fc598e272a65632f4adafcab8aaa862dd",
+            "nemu.log": "c3596114408e076375b82b7b684f94104b26fcdccd2b45bc5bbe284335e09502",
+            "rtl.log": "0bc5a32c6f17bff5d287d161c1984cc91c9384f808a7472d56b73ac62f6d6cd3"
+          }
+        }
+      ],
+      "source_sha256": {
+        "examples/acc_illegal_precedence.c": "6f973dc55ad0e0d5947b8512d6ccd6d9be83d0f898a3766233269fe7bd037f49",
+        "examples/acc_pipeline.c": "3465bef743b8f2521ed6cf7d512b848470fb9030ceda87487e5b8353b94c3ed2",
+        "examples/acc_registers.c": "10b59fb9789bf721ba57774637a11fe475420459009258a1cf69f3f1b077fb3e",
+        "examples/rvv_multiply.c": "7275382a35fc34da8a58943aaa0f63b6fc76bf43ffa06adc4ab1c60e21316efc",
+        "examples/vdot_basic.c": "6273242273021d86b9c3203d82b12d60b62f35886c8f086187ccfcb1f0233a00",
+        "examples/vdot_control.c": "26ba8f2d697ca32feee8b61fede148aed570ede8d2ff73bca6e8f98a16b2389e",
+        "examples/vdot_wakeup_mask.c": "b5c82371fef883c683703bd921706f26a5942896bb5e725ae5ae80dd734780f6",
+        "scripts/acc_benchmark_common.py": "06623996053b59c63984c7f79609821319ca096494d262d0b3c29278f449863d",
+        "scripts/run_vdot_followup.py": "44bf6cc83f9982574d3287cc84a12b6f2eaf5b1126180f7269d4fe6fca30882c",
+        "scripts/run_vdot_peer.py": "acd8d7353c4b43ee0d00e1e282c89748b85ff9140942ce31bab986440f557737",
+        "scripts/run_vector_dot.py": "7a720c9556a1a3144764a175ce3676d7d6d45d33dcf33225c031ba513ccd3a97",
+        "workloads/console.h": "d104a747b9592229154b5696854b7df63f45e647acfad39888573d8c31f7ed58",
+        "workloads/link.ld": "1c6dd14937e88ae5e5ea0fa95cd3b4abfe9b0c3121caa9c8b1605380cdfd5d8a",
+        "workloads/start.S": "3c8cc301c699d2e2eb2a605353b5f91b3f2d9e03f723f7e2ef5d9ff1da2a7883"
+      },
+      "int4_source_sha256": {
+        "examples/vdot_int4.c": "64d76a981219c62cee68274dc266fea80568a5929efc7213c3ede8908b65b0d0",
+        "scripts/acc_benchmark_common.py": "06623996053b59c63984c7f79609821319ca096494d262d0b3c29278f449863d",
+        "scripts/run_vdot_followup.py": "44bf6cc83f9982574d3287cc84a12b6f2eaf5b1126180f7269d4fe6fca30882c",
+        "scripts/run_vdot_peer.py": "0cbaaadbe33d961dd3d8c5ab1c903dcbae2c93d919edae1310269c0aab5a1dfd",
+        "scripts/run_vector_dot.py": "7a720c9556a1a3144764a175ce3676d7d6d45d33dcf33225c031ba513ccd3a97",
+        "workloads/console.h": "d104a747b9592229154b5696854b7df63f45e647acfad39888573d8c31f7ed58",
+        "workloads/link.ld": "1c6dd14937e88ae5e5ea0fa95cd3b4abfe9b0c3121caa9c8b1605380cdfd5d8a",
+        "workloads/start.S": "3c8cc301c699d2e2eb2a605353b5f91b3f2d9e03f723f7e2ef5d9ff1da2a7883"
+      }
+    },
+    {
+      "model": "DefaultConfig",
+      "suite": "long",
+      "cases": [
+        {
+          "name": "int8_1024",
+          "result": "INT8_PASS,1024,310684",
+          "sha256": {
+            "test.bin": "a72ea558a3b9af5426c8b69ca54c577deadb0db5fd9c88cade2ce7ce5a8ff1cb",
+            "test.dis": "53917cd9a28221355f1de4a0352638e59b30c68980da6c33afad87dffcca7e32",
+            "nemu.log": "bf3cd622540f52fd0117063e8db1b472975968fb22d55bf042db0db3c7221ca5",
+            "rtl.log": "a216a1f3537a8d2e2a0b72652eb3c243376f9aa224eb77459c32d97da46fbda4"
+          }
+        },
+        {
+          "name": "int8_4096",
+          "result": "INT8_PASS,4096,724066",
+          "sha256": {
+            "test.bin": "571087399f8005271d8eb8fc7fdc31e34a4b3225974d3b7d3e7a4193a4f9cc6e",
+            "test.dis": "1a63d533dd13d15a4891ea2d8d1d9913889d077d4cc11affebb7f8706d02aeef",
+            "nemu.log": "3416a2e1b9836ac2ab8f163623ce6282971922e9190fb3a4b684966ec37da296",
+            "rtl.log": "50a5fa5cefece7aa77846501759c4e8637a48398d8186cbac9fc101b22c1b19c"
+          }
+        },
+        {
+          "name": "int8_4099",
+          "result": "INT8_PASS,4099,734882",
+          "sha256": {
+            "test.bin": "51c59397f1cc96bdef5234dc04ebfda3cf1d8008b2bd3935d3579f7b0acd8b58",
+            "test.dis": "457063112bd064add823f9a194963db14cc1063a8615eb22be4e5092a6f4204e",
+            "nemu.log": "ee4016a531990b10113d7afc04885a0e742c1220fdccedeaa70e234f4cc044c1",
+            "rtl.log": "934c62ba0ac169d5f6a82ea433ba87842cd20c4721ad3d89f255b4345b898064"
+          }
+        },
+        {
+          "name": "int8_512",
+          "result": "INT8_PASS,512,211427",
+          "sha256": {
+            "test.bin": "16f78cb2504bbb768e2c666b51b3921057ad9956f1e66f3df13be8eaf982bae1",
+            "test.dis": "39b8f24f5ecb822a87bf030aa0b27b3fbf9a2577a52aacd00c9b132118f7d5ca",
+            "nemu.log": "82446b517d51abcbac246a3f0b44ff4a7819220e3ce8352f9d95caae391c10a2",
+            "rtl.log": "f4a9af56497f43eaf795a5d56e83c0dfd1899cee70a25a925480a7f816318023"
+          }
+        },
+        {
+          "name": "int8_tails",
+          "result": "INT8_PASS,84,252",
+          "sha256": {
+            "test.bin": "5503ccbf2c36ff9cf5ee41681a859af859fe643a5f82b04044dc39ac3003e5f9",
+            "test.dis": "d2a2d5f0a094e20930ae239fd95ec733c108cdd9a65b7e5336535656753d8583",
+            "nemu.log": "c7b402f4140d2cf872b99c5c16c86f2c09e7e38bf0adcd852acd3a0ad2f561f1",
+            "rtl.log": "427e5d9e02bafeb963ff901a69eaac12c006aceeee2490bfaa4662da2a12fd5d"
+          }
+        }
+      ],
+      "source_sha256": {
+        "examples/vdot_long_int8.S": "f10e59c12e2104c2afdb4172eed009ed9b00388e6fbe4dc34e8ab86619e770af",
+        "examples/vdot_long_int8_check.c": "702e914333a6be5def24068bd1a32d5c1a9e249db64309b3cf15c9baf586c82a",
+        "scripts/acc_benchmark_common.py": "06623996053b59c63984c7f79609821319ca096494d262d0b3c29278f449863d",
+        "scripts/run_vdot_followup.py": "44bf6cc83f9982574d3287cc84a12b6f2eaf5b1126180f7269d4fe6fca30882c",
+        "scripts/run_vdot_peer.py": "0cbaaadbe33d961dd3d8c5ab1c903dcbae2c93d919edae1310269c0aab5a1dfd",
+        "scripts/run_vector_dot.py": "7a720c9556a1a3144764a175ce3676d7d6d45d33dcf33225c031ba513ccd3a97",
+        "workloads/console.h": "d104a747b9592229154b5696854b7df63f45e647acfad39888573d8c31f7ed58",
+        "workloads/link.ld": "1c6dd14937e88ae5e5ea0fa95cd3b4abfe9b0c3121caa9c8b1605380cdfd5d8a",
+        "workloads/start.S": "3c8cc301c699d2e2eb2a605353b5f91b3f2d9e03f723f7e2ef5d9ff1da2a7883"
+      }
+    },
+    {
+      "model": "DefaultConfig",
+      "suite": "wakeup",
+      "cases": [
+        {
+          "name": "wakeup",
+          "result": "WAKEUP_PASS,820895949",
+          "sha256": {
+            "test.bin": "889fb619a3ef6d6fbd0ed31280d4c487f63c4b453ef6648159a53f784bc2e78d",
+            "test.dis": "906e453fbf9cf052a4c35a69eaf19368d9deddfa9ab46f8b5c31c2e40898d0f1",
+            "nemu.log": "cd6bb045f6143aeb9ee3ed8482af1856666d392e1821133e949c248dc169dfcb",
+            "rtl.log": "2a3a6c1c42f84e7ee7ede7c6913e8f11d810ff875bae016c4f162476e072f837"
+          }
+        }
+      ],
+      "source_sha256": {
+        "examples/vdot_wakeup.S": "520bb1009ec2aa3596b3db59a4b5898bb0c738486e8e1b3025514dbd722a9da5",
+        "examples/vdot_wakeup_check.c": "6cc2dcd540625d3d5afc1f7425bd9d2a82ae406a78ae4903826a11c26e30226f",
+        "scripts/acc_benchmark_common.py": "06623996053b59c63984c7f79609821319ca096494d262d0b3c29278f449863d",
+        "scripts/run_vdot_followup.py": "44bf6cc83f9982574d3287cc84a12b6f2eaf5b1126180f7269d4fe6fca30882c",
+        "scripts/run_vdot_peer.py": "0cbaaadbe33d961dd3d8c5ab1c903dcbae2c93d919edae1310269c0aab5a1dfd",
+        "scripts/run_vector_dot.py": "7a720c9556a1a3144764a175ce3676d7d6d45d33dcf33225c031ba513ccd3a97",
+        "workloads/console.h": "d104a747b9592229154b5696854b7df63f45e647acfad39888573d8c31f7ed58",
+        "workloads/link.ld": "1c6dd14937e88ae5e5ea0fa95cd3b4abfe9b0c3121caa9c8b1605380cdfd5d8a",
+        "workloads/start.S": "3c8cc301c699d2e2eb2a605353b5f91b3f2d9e03f723f7e2ef5d9ff1da2a7883"
+      }
+    },
+    {
+      "model": "DefaultConfig",
+      "suite": "regression",
+      "cases": [
+        {
+          "name": "acc_illegal_precedence",
+          "result": "ACC_PRECEDENCE_PASS cases=48 failures=0 checksum=201326592",
+          "sha256": {
+            "test.bin": "d98312b7465f0c9a94d9b0b47f3e9369c6a0331a44ae37e949232a08d477f820",
+            "test.dis": "3df6f166a3f190f242482053ba7e3ee5b25391c067b382a1bd2149177ab4f99d",
+            "nemu.log": "4ce4e8d2143c8848589fa3186fce039fdb8c8a0de6427b7e3e69cc85adc96c27",
+            "rtl.log": "1012b3e3ee7656901d32e241acbe576d0ae9b81ea155dc46700bd0eb73ae4fd2"
+          }
+        },
+        {
+          "name": "acc_pipeline",
+          "result": "ACC_PIPELINE_PASS bursts=64 acc_instructions=1664 taken=36 not_taken=28 checksum=2107511945",
+          "sha256": {
+            "test.bin": "d8677de8471df22791b1cb28a2cacec1b0126cf9143acdf1fbee5177525d6611",
+            "test.dis": "23af51b15bd4ee98bdd0e4353bf35972ef59dcb2c0005b14560a96d0e44a1859",
+            "nemu.log": "2e1f7c2b96d02ff7b1ee3d1f0681f47016e7fe18ce95589da18188e2c5885fa7",
+            "rtl.log": "6b1a65a391c97abba1be88a20bd9cd3484f90ab94c5475977734ea9b39e93087"
+          }
+        },
+        {
+          "name": "acc_registers",
+          "result": "ACC_REGISTERS_PASS forms=6 policies=2 v0_v31_and_aliases=1",
+          "sha256": {
+            "test.bin": "dd0eba56406aae449cd3e5c7074707a6a2e7bc516d84289f3d1b25d6750415b5",
+            "test.dis": "c2f8dce9bd79ced9cd0ad7ad390b2c6688415bcd40da71935dcc99fbe4d21a15",
+            "nemu.log": "ee3f94fbac60a0ea56c1a0accebe5daf664f7bc11e84c8e4bf4aaa17f52df3b8",
+            "rtl.log": "707efdc52ec19912a80827227e85a0beff30c17ec187a8303e5f4e2532c507c2"
+          }
+        },
+        {
+          "name": "rvv_multiply",
+          "result": "VDOT2_RVV_PASS,72,2682843437",
+          "sha256": {
+            "test.bin": "664387047120cb3798847c0da420ad230594e97e6e4d52618cbeff3eaa2f664d",
+            "test.dis": "2e17ecd5d933a27c78ac5a832c1f472bd69dfe7257a63ba9bc2e061149b36769",
+            "nemu.log": "c34dd3123beec7d61671d6170d975d474883b50e11ed8669875376451900382f",
+            "rtl.log": "b53545086ce74b09575b015a906cdc5c19d218534a6d3c1885c7472001f09a4c"
+          }
+        },
+        {
+          "name": "vdot_basic",
+          "result": "VDOT_BASIC_PASS directed_cases=6",
+          "sha256": {
+            "test.bin": "3de205460e1e9671f9bf24739f998d0fcbebba3d9d49b08f6eacd3b365dcf94c",
+            "test.dis": "ff615ca20685a209cda918f47fa40a2d1ef31f948e4b08ad2a346f849d0c0e52",
+            "nemu.log": "da42057b1c5af914bc9e12550391eb1b9595d5882450cb3701517eaa26b37699",
+            "rtl.log": "009cc3a94db00e7ad46e92d2dbc1c4182c6f7fc3b153d98ebded47620938ed0e"
+          }
+        },
+        {
+          "name": "vdot_control",
+          "result": "VDOT_CONTROL_PASS rounds=40 custom_committed=200 standard_mac_committed=80 odd=24 even=16 checksum=3920997860",
+          "sha256": {
+            "test.bin": "6890620f5f67d3c012685965a88cf45919d45926569bb885e92624aea3a6eda2",
+            "test.dis": "3b6ab2c5d3ebe55b39c04faa47040b81f24a1a7c3ec5d7c8486b71c960b04de9",
+            "nemu.log": "7b47c6b55efc1f2750eb802fa4147de5c0495171ae1eb46228c8a73eb2949588",
+            "rtl.log": "f3404fd792b29afe0ff3d629a1281a996a8a48a5b4d18a17703f5c738232d1b5"
+          }
+        },
+        {
+          "name": "vdot_int4",
+          "result": "VDOT4_PASS cases=5 faults=8 signature=2272074609 failures=0",
+          "sha256": {
+            "test.bin": "7e167d063b8a0563343b8ae29acf85d2d65697f5dd925d8d4c90be10be242991",
+            "test.dis": "6f8fc103b53e0ec00eed0b33e0b48a4d9215061b775cb95d72135b4f51b0293f",
+            "nemu.log": "12dcfc7b532fa96253577ddbe5252875868e5b311418db24bba7a27b1c78efbb",
+            "rtl.log": "f1b8eb99acd43ae471aa4ea015956724f67ead4a1f7094d9d1c901c7fd82bc61"
+          }
+        },
+        {
+          "name": "vdot_wakeup_mask",
+          "result": "VF_MASK_PASS",
+          "sha256": {
+            "test.bin": "84e1e6b1470127206db52c55b6b7bc76d7d36df1fc1873879204d861c7ac5852",
+            "test.dis": "e416e4c6bac57766de25e2588afeb148670d3d6581253d9b5e6eb6d93ac13b26",
+            "nemu.log": "3e531dbf23def44471a542dd08abcee2aebf9598938b9ba47e5686ca250d583e",
+            "rtl.log": "39a8aef20bc94caa248fb1ce30c3fc53f1dbde98939c06ed9c9c96d3be1f93f1"
+          }
+        }
+      ],
+      "source_sha256": {
+        "examples/acc_illegal_precedence.c": "6f973dc55ad0e0d5947b8512d6ccd6d9be83d0f898a3766233269fe7bd037f49",
+        "examples/acc_pipeline.c": "3465bef743b8f2521ed6cf7d512b848470fb9030ceda87487e5b8353b94c3ed2",
+        "examples/acc_registers.c": "10b59fb9789bf721ba57774637a11fe475420459009258a1cf69f3f1b077fb3e",
+        "examples/rvv_multiply.c": "7275382a35fc34da8a58943aaa0f63b6fc76bf43ffa06adc4ab1c60e21316efc",
+        "examples/vdot_basic.c": "6273242273021d86b9c3203d82b12d60b62f35886c8f086187ccfcb1f0233a00",
+        "examples/vdot_control.c": "26ba8f2d697ca32feee8b61fede148aed570ede8d2ff73bca6e8f98a16b2389e",
+        "examples/vdot_int4.c": "64d76a981219c62cee68274dc266fea80568a5929efc7213c3ede8908b65b0d0",
+        "examples/vdot_wakeup_mask.c": "b5c82371fef883c683703bd921706f26a5942896bb5e725ae5ae80dd734780f6",
+        "scripts/acc_benchmark_common.py": "06623996053b59c63984c7f79609821319ca096494d262d0b3c29278f449863d",
+        "scripts/run_vdot_followup.py": "44bf6cc83f9982574d3287cc84a12b6f2eaf5b1126180f7269d4fe6fca30882c",
+        "scripts/run_vdot_peer.py": "0cbaaadbe33d961dd3d8c5ab1c903dcbae2c93d919edae1310269c0aab5a1dfd",
+        "scripts/run_vector_dot.py": "7a720c9556a1a3144764a175ce3676d7d6d45d33dcf33225c031ba513ccd3a97",
+        "workloads/console.h": "d104a747b9592229154b5696854b7df63f45e647acfad39888573d8c31f7ed58",
+        "workloads/link.ld": "1c6dd14937e88ae5e5ea0fa95cd3b4abfe9b0c3121caa9c8b1605380cdfd5d8a",
+        "workloads/start.S": "3c8cc301c699d2e2eb2a605353b5f91b3f2d9e03f723f7e2ef5d9ff1da2a7883"
+      }
+    }
+  ],
+  "visual_evidence": {
+    "wakeup_wave": {
+      "image": "c42a3b95a3c92383223a74d9625f84053b6188aaab06bf346bf91b08a426ddf6",
+      "probe": "e03bacd55b6c53a96fd3c57d073376ee6121f6bc17254cc4d20181bffa8a8b16",
+      "workload": "20fa2c941445a4be33a2d7542d2de6481ce9da453dafbe8fa57e1da9580fdeff",
+      "captures": {
+        "before": {
+          "phase": "before-real",
+          "screenshot_sha256": "4a78ee8b2fa23c923ff1261430f729332946c1a65a76c2e6c55b74dedc5d7585",
+          "wave_sha256": "937f43c75c3522a50f47ab43524ad1780e46a98c838198d501d3e6620eea21d8",
+          "rtl_log_sha256": "c918fe3674a5b4b91045f625637bf7915dd3d361d564702f55c5fb9101bbfae3",
+          "image": "vdot-wakeup-before-gtkwave.png",
+          "accept_cycles": [
+            0,
+            7,
+            14,
+            21,
+            28,
+            35,
+            42,
+            49,
+            56,
+            63,
+            70,
+            77,
+            84,
+            91,
+            98,
+            105
+          ],
+          "write_cycles": [
+            2,
+            9,
+            16,
+            23,
+            30,
+            37,
+            44,
+            51,
+            58,
+            65,
+            72,
+            79,
+            86,
+            93,
+            100,
+            107
+          ],
+          "issue_interval": 7
+        },
+        "after": {
+          "phase": "after",
+          "screenshot_sha256": "e5daaf20ea8df5dee9d31229af6a0334f3c48a6172a15d9ee1f69f170edf73bc",
+          "wave_sha256": "53ec62054324684028b3c410287cdd01861f63e0a285b0ca8a1350d41934107c",
+          "rtl_log_sha256": "b33ee8206cbd73c2ff78bd6017a3eebad4b0a45a8eb0394baac387bb16304ce2",
+          "image": "vdot-wakeup-after-gtkwave.png",
+          "accept_cycles": [
+            0,
+            3,
+            6,
+            9,
+            12,
+            15,
+            18,
+            21,
+            24,
+            27,
+            30,
+            33,
+            36,
+            39,
+            42,
+            45
+          ],
+          "write_cycles": [
+            2,
+            5,
+            8,
+            11,
+            14,
+            17,
+            20,
+            23,
+            26,
+            29,
+            32,
+            35,
+            38,
+            41,
+            44,
+            47
+          ],
+          "issue_interval": 3
+        }
+      }
+    },
+    "terminal": {
+      "vdot-ffn-long-terminal.png": {
+        "file": "vdot-ffn-long-terminal.png",
+        "sha256": "3e0d984424cb3e237754a8475c64e0f1bd4f6d46e0d9478f2afd0ce1de2817cc",
+        "method": "Local xterm window capture showing raw full-core logs",
+        "source_log_sha256": {
+          "vdot4.log": "6ba0aa345838f836ac2d914dd7186b86790ee281886a7061e10b49b814e8c230",
+          "rvv-gather.log": "ef2e453df3d8ef81bcbb13d2f5c6f7e6021e6fdb2ddb04244eec39b91099d67d",
+          "rvv-segmented.log": "4b7039739393afe5fadb5092a771a754f768e4b0a87417d51c04aae529afb59a",
+          "rvv-unit-stride.log": "f18d7bcd1f36d8db14936a1e6c70181143f5334e5daf129974f27a1517a9b231",
+          "int8-tail.log": "2fe543fbdc5545d1a8681ae21225d48d8c5e5ce3539750f593e612184d3eef67"
+        }
+      },
+      "vdot-default-config-terminal.png": {
+        "file": "vdot-default-config-terminal.png",
+        "sha256": "b8300ca815a798fabbf9f5119947e67d6131cf93afba17818391153501bcffd8",
+        "method": "Local xterm window capture showing raw full-core logs",
+        "source_log_sha256": {
+          "basic.log": "009cc3a94db00e7ad46e92d2dbc1c4182c6f7fc3b153d98ebded47620938ed0e",
+          "int4.log": "f1b8eb99acd43ae471aa4ea015956724f67ead4a1f7094d9d1c901c7fd82bc61",
+          "illegal.log": "1012b3e3ee7656901d32e241acbe576d0ae9b81ea155dc46700bd0eb73ae4fd2",
+          "pipeline.log": "6b1a65a391c97abba1be88a20bd9cd3484f90ab94c5475977734ea9b39e93087",
+          "tail.log": "427e5d9e02bafeb963ff901a69eaac12c006aceeee2490bfaa4662da2a12fd5d"
+        }
+      }
+    }
+  }
+}

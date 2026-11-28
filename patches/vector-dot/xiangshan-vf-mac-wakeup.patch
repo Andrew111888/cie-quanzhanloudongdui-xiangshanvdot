@@ -1,0 +1,49 @@
+diff --git a/src/main/scala/top/Configs.scala b/src/main/scala/top/Configs.scala
+index 256474e..8d6910e 100644
+--- a/src/main/scala/top/Configs.scala
++++ b/src/main/scala/top/Configs.scala
+@@ -464,6 +464,18 @@ class DefaultConfig(n: Int = 1) extends Config(
+     ++ new BaseConfig(n)
+ )
+
++class WithVfMacEarlyWakeup extends Config((_, _, up) => {
++  case XSTileKey => up(XSTileKey).map(_.copy(EnableVfMacEarlyWakeup = true))
++})
++
++class MinimalVdotWakeupConfig(n: Int = 1) extends Config(
++  new WithVfMacEarlyWakeup ++ new MinimalConfig(n)
++)
++
++class DefaultVdotWakeupConfig(n: Int = 1) extends Config(
++  new WithVfMacEarlyWakeup ++ new DefaultConfig(n)
++)
++
+ class CVMConfig(n: Int = 1) extends Config(
+   new CVMCompile
+     ++ new DefaultConfig(n)
+diff --git a/src/main/scala/xiangshan/Parameters.scala b/src/main/scala/xiangshan/Parameters.scala
+index 17a2562..70dcc75 100644
+--- a/src/main/scala/xiangshan/Parameters.scala
++++ b/src/main/scala/xiangshan/Parameters.scala
+@@ -76,6 +76,7 @@ case class XSCoreParameters
+   GPAddrBitsSv48x4: Int = 50,
+   HasFPU: Boolean = true,
+   HasVPU: Boolean = true,
++  EnableVfMacEarlyWakeup: Boolean = false,
+   HasCustomCSRCacheOp: Boolean = true,
+   FetchWidth: Int = 8,
+   AsidLength: Int = 16,
+@@ -517,7 +518,12 @@ case class XSCoreParameters
+         Seq("FEX0", "FEX2", "FEX4") ->
+         Seq("FEX0", "FEX1", "FEX2", "FEX3", "FEX4")
+       ),
+-    ).flatten
++    ).flatten ++ (
++      if (EnableVfMacEarlyWakeup) {
++        // VFEX0 contains VIMac. Keep vector memory consumers on register writeback.
++        WakeUpConfig(Seq("VFEX0") -> Seq("VFEX0", "VFEX1", "VFEX2", "VFEX3", "VFEX4"))
++      } else Seq.empty
++    )
+   }
+
+   def fakeIntPreg = FakeIntPregParams(intPreg.numEntries, intPreg.numRead, intPreg.numWrite)

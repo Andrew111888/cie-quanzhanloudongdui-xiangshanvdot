@@ -22,7 +22,7 @@ vdot_report="$VDOT_ROOT/reports/vdot-build-$vdot_run_id"
 mkdir -p "$vdot_report"
 test -x "$vdot_firtool" || { printf 'Missing pinned firtool: %s\n' "$vdot_firtool" >&2; exit 2; }
 export PATH="$VDOT_ROOT/scripts/lowmem-bin:$PATH"
-export JAVA_TOOL_OPTIONS='-XX:ActiveProcessorCount=2 -XX:+UseSerialGC'
+export JAVA_TOOL_OPTIONS="${VDOT_JAVA_OPTIONS:--XX:ActiveProcessorCount=2 -XX:+UseSerialGC}"
 vdot_backing=${VDOT_HEAP_BACKING_DIR-$VDOT_ROOT/build/jvm-heap}
 if [[ -n "$vdot_backing" ]]; then
   mkdir -p "$vdot_backing"
