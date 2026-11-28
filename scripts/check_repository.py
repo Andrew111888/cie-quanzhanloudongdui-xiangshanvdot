@@ -14,6 +14,39 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def check_vector_dot(root, extension):
+    from run_vector_dot import summarize
+
+    for path, expected in extension['patches'].items():
+        assert digest(root / path) == expected, path
+    receipt = json.loads((root / 'docs/data/向量点积扩展.json').read_text())
+    assert receipt['status'] == 'passed' and receipt['difftest']
+    assert extension['tested']['XiangShan'].startswith(receipt['core'])
+    assert receipt['reference'] == extension['tested']['NEMU']
+    for name, expected in receipt['source_sha256'].items():
+        assert digest(root / name) == expected, name
+    tests = receipt['tests']
+    assert all(test['core'] == receipt['core'] and test['rtl_exit'] == test['nemu_exit'] == 0 for test in tests)
+    assert sum(test.get('random_inputs', 0) for test in tests) == 1000
+    assert sum(test.get('cases', 0) for test in tests) == 5005
+    assert sum(test.get('illegal_cases', 0) for test in tests) == 8
+    assert sum(test.get('operations', 0) for test in tests) == 264
+    assert sum(test.get('directed_runs', 0) for test in tests) == 8
+    csv_path = root / 'docs/data/打包权重点积周期.csv'
+    assert digest(csv_path) == receipt['cycles_sha256']
+    with csv_path.open() as stream:
+        samples = [tuple(map(int, row)) for row in list(csv.reader(stream))[1:]]
+    assert len(samples) == receipt['performance_samples'] == 180
+    assert summarize(samples) == receipt['comparisons']
+    assert receipt['waveform']['latency_cycles'] == 2
+    assert receipt['waveform']['old_slots'] == [16, 32]
+    assert receipt['waveform']['new_slots'] == [12, 36]
+    for picture in receipt['screenshots']:
+        assert digest(root / picture['file']) == picture['sha256'], picture['file']
+    assert receipt['fu_mapping']['same_external_ports']
+    return len(samples)
+
+
 def check(root):
     manifest = json.loads((root / 'configs/source-manifest.json').read_text())
     for group in ('patches', 'sources', 'rtl', 'baseline', 'comparison_rtl'):
@@ -185,11 +218,13 @@ def check(root):
                 assert (path.parent / target.split('#')[0]).is_file(), (str(path.relative_to(root)), target)
     for path in (root / 'scripts').glob('*.py'):
         ast.parse(path.read_text(), filename=str(path))
+    vector_dot_samples = check_vector_dot(root, manifest['vector_dot'])
     return {'status': 'passed', 'rtl_modules': len(rtl['modules']), 'basic_cases': 6,
             'random_input_groups': 1000, 'performance_samples': 180, 'exception_cases': 48,
             'current_waveform_probes': len(probes), 'current_waveform_screenshots': len(views),
             'supplemental_gemv_samples': 180 if supplement_path.exists() else 0,
-            'mixed_control_custom_commits': 200 if supplement_path.exists() else 0}
+            'mixed_control_custom_commits': 200 if supplement_path.exists() else 0,
+            'packed_weight_performance_samples': vector_dot_samples}
 
 
 if __name__ == '__main__':

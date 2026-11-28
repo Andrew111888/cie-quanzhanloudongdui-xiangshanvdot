@@ -304,7 +304,7 @@
         "instruction": "vdot.vv",
         "view": "input",
         "file": "docs/figures/vdot-input-gtkwave.png",
-        "sha256": "f9799eb883b62edf8da84a4267d87f2815ccc9a96c94deac1903c14f3b742442",
+        "sha256": "62bc8f6d40bfe9b6dc1768c86033b48f1e2b13736b6182e1672493054e995d3a",
         "marker_tick": 3507,
         "cursor_values_verified_from_raw_fst": true
       },
@@ -312,7 +312,7 @@
         "instruction": "vdot.vv",
         "view": "output",
         "file": "docs/figures/vdot-output-gtkwave.png",
-        "sha256": "1653d403be3b9605c67ebb6847931d5c17db3de27cd1a88999f077ac442bbad7",
+        "sha256": "c2971aee111ae668e58ca096989ce2ce23a7b036be3e4ec1a833e66f15f922f8",
         "marker_tick": 3511,
         "cursor_values_verified_from_raw_fst": true
       },
@@ -320,7 +320,7 @@
         "instruction": "vdot.vv",
         "view": "commit",
         "file": "docs/figures/vdot-commit-gtkwave.png",
-        "sha256": "4ea1708ab97da9948b0795b7c9a71915eb132cfcab7ad58eaa452f0d7b9f5a92",
+        "sha256": "4a4fbf89719357f960aded2d9263bee9bfb8c17512b287e5fee3c5abb57472a7",
         "marker_tick": 3515,
         "cursor_values_verified_from_raw_fst": true
       },
@@ -328,7 +328,7 @@
         "instruction": "vdot.acc",
         "view": "input",
         "file": "docs/figures/vdot-acc-input-gtkwave.png",
-        "sha256": "140dc8cd1e2b57de51a37c8ce950c0614c2a996a509370765cd7456bd5857bc6",
+        "sha256": "3e38a4c5b1a6f9df0791578867339f11efc2446dad8f1e9270f4b85927ad0d11",
         "marker_tick": 3761,
         "cursor_values_verified_from_raw_fst": true
       },
@@ -336,7 +336,7 @@
         "instruction": "vdot.acc",
         "view": "output",
         "file": "docs/figures/vdot-acc-output-gtkwave.png",
-        "sha256": "048a99cc75b2cde50482b1bc3c6175474b67f764a2d8cf15430177158cf43c9d",
+        "sha256": "f6f133c93e4f24f1818e3abc2f5e55090fc716b79f4ecf19cf8f9200220e6e01",
         "marker_tick": 3765,
         "cursor_values_verified_from_raw_fst": true
       },
@@ -344,7 +344,7 @@
         "instruction": "vdot.acc",
         "view": "commit",
         "file": "docs/figures/vdot-acc-commit-gtkwave.png",
-        "sha256": "72ecf20fc1618a0e71fc71ee8655e856be5d45a321e15e721ec2d2ae6932f0e1",
+        "sha256": "f6ee48ae967e3ea13d60b1386ba7a1a00f7acef2a7afe9288c8f67194c073a91",
         "marker_tick": 3769,
         "cursor_values_verified_from_raw_fst": true
       }
@@ -388,21 +388,21 @@
       {
         "view": "input",
         "file": "docs/figures/vadd-input-gtkwave.png",
-        "sha256": "e1711d097d7d6d389450b2f8fe1ce1fd7c870b3c102f8c378c0ae35531db7f1b",
+        "sha256": "a55caf2a1ffb58dc0865bca7e7a33c1dcad8b20552ee1a07d422f9ee75453760",
         "marker_tick": 12905,
         "cursor_values_verified_from_raw_fst": true
       },
       {
         "view": "output",
         "file": "docs/figures/vadd-output-gtkwave.png",
-        "sha256": "47964fa3c88b52cf39a46fd28f86108b609f37df2b03599af65c148923628b92",
+        "sha256": "bf6bacbe5f9c9c8a1950bff96ba18cfb934a8dd2b8f10faa652ea94456c99c37",
         "marker_tick": 12907,
         "cursor_values_verified_from_raw_fst": true
       },
       {
         "view": "commit",
         "file": "docs/figures/vadd-commit-gtkwave.png",
-        "sha256": "c82cf198078438d27cd415ffba2a6108cc0243ec9bf334e9969c8af7368be7e2",
+        "sha256": "ae0cc62a496d4e112a250ee31489bf30ebf54da63368662a3040c190524f94ed",
         "marker_tick": 12911,
         "cursor_values_verified_from_raw_fst": true
       }
@@ -847,7 +847,7 @@
       "screenshots": [
         {
           "file": "docs/figures/baseline-paired-vdot-gtkwave.png",
-          "sha256": "91e79e7c18e86d44fd4998bcae6814d632e69eaf30f13d7860f390b183232a96",
+          "sha256": "ba47165c56224ba6925f60f0b2dc01de87c65342c50408e31c5ee823ecba4aee",
           "marker_tick": 3511,
           "raw_fst_values_verified": true,
           "visual_review": "passed",
@@ -855,7 +855,7 @@
         },
         {
           "file": "docs/figures/baseline-rvv-span-gtkwave.png",
-          "sha256": "492ccd9679a80490063fdcadefd2eca0f915b6717b5721ef28852103645574bd",
+          "sha256": "381784eef23548a9427dc026f1f70e42f8ebc5efc424148c64b87d81592db27c",
           "marker_tick": 3881,
           "raw_fst_values_verified": true,
           "visual_review": "passed",

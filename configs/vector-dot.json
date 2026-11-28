@@ -1,0 +1,30 @@
+{
+  "common": {"vlen": 128, "sew": 8, "lmul": 1, "vstart": 0, "vm": 1},
+  "mask": "0xfc00707f",
+  "modes": {
+    "vdot2.acc": {
+      "match": "0x0800000b",
+      "unmasked_base": "0x0a00000b",
+      "vl": 8,
+      "vs1": "Broadcast signed bytes 0 through 7 to both groups.",
+      "vs2": "Signed byte i for product i."
+    },
+    "vdot16.acc": {
+      "match": "0x0c00000b",
+      "unmasked_base": "0x0e00000b",
+      "vl": 16,
+      "vs1": "Signed byte i for product i.",
+      "vs2": "Signed byte i for product i."
+    },
+    "vdot4.acc": {
+      "match": "0x1000000b",
+      "unmasked_base": "0x1200000b",
+      "vl": 16,
+      "vs1": "Signed byte i for product i.",
+      "vs2": "Signed nibble i for product i, low nibble first in each byte. Ignore bits 127:64."
+    }
+  },
+  "result": "For each group g=0,1, add products 8*g through 8*g+7 to old vd word g modulo 2^32. Clear bits 127:64.",
+  "aliasing": "Read both operands and both old accumulator words before writing vd.",
+  "unsupported": "Illegal instruction under the vdot.vv and vdot.acc fault precedence."
+}

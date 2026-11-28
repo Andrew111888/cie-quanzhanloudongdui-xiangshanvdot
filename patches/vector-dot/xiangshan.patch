@@ -1,0 +1,262 @@
+diff --git a/src/main/scala/xiangshan/backend/decode/DecodeUnit.scala b/src/main/scala/xiangshan/backend/decode/DecodeUnit.scala
+index e535ec8ae67f8220f3091b51b1cd7b1166c2abd6..b5bb524a38f34ada9724676b1480aa2383013811 100644
+--- a/src/main/scala/xiangshan/backend/decode/DecodeUnit.scala
++++ b/src/main/scala/xiangshan/backend/decode/DecodeUnit.scala
+@@ -1067,7 +1067,7 @@ class DecodeUnit(implicit p: Parameters) extends XSModule with DecodeUnitConstan
+   decodedInst.vpu.isDstMask := isDstMask
+   decodedInst.vpu.isOpMask := isOpMask
+   decodedInst.vpu.isDependOldVd := isVppu || isVecOPF || isVStore || (isDstMask && !isOpMask) || isNarrow || isVlx || isVma || isFof || vstartIsNotZero ||
+-    (xiangshan.backend.fu.vector.VdotEncoding.accumulateInstruction === inst.ALL)
++    xiangshan.backend.fu.vector.VdotEncoding.isAccumulating(inst.ALL)
+   decodedInst.vpu.isWritePartVd := isWritePartVd || isVlm || isVle && emulIsFrac
+   decodedInst.vpu.vstart := io.enq.vstart
+   decodedInst.vpu.isVleff := isFof && inst.NF === 0.U
+diff --git a/src/main/scala/xiangshan/backend/decode/VecDecoder.scala b/src/main/scala/xiangshan/backend/decode/VecDecoder.scala
+index 552c713087634c2d267e76e86ac97e28c255bc7a..f8b4e0614d779ef81ced5169c1f7b8aaa2848cab 100644
+--- a/src/main/scala/xiangshan/backend/decode/VecDecoder.scala
++++ b/src/main/scala/xiangshan/backend/decode/VecDecoder.scala
+@@ -189,6 +189,8 @@ object VecDecoder extends DecodeConstants {
+   val opivv: Array[(BitPat, XSDecodeBase)] = Array(
+     VdotEncoding.instruction -> OPIVV(FuType.vimac, VdotEncoding.op, T, F, F, src3 = SrcType.no),
+     VdotEncoding.accumulateInstruction -> OPIVV(FuType.vimac, VdotEncoding.accOp, T, F, F, src3 = SrcType.vp),
++    VdotEncoding.rowAccumulateInstruction -> OPIVV(FuType.vimac, VdotEncoding.rowAccOp, T, F, F, src3 = SrcType.vp),
++    VdotEncoding.dualAccumulateInstruction -> OPIVV(FuType.vimac, VdotEncoding.dualAccOp, T, F, F, src3 = SrcType.vp),
+     VADD_VV         -> OPIVV(FuType.vialuF, VialuFixType.vadd_vv, T, F, F),
+     VSUB_VV         -> OPIVV(FuType.vialuF, VialuFixType.vsub_vv, T, F, F),
+ 
+diff --git a/src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala b/src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala
+index 7c56af28296e2adf1c677b48834d95ab4ba85d75..138d232c1179a91177f90d000c1baccc71220c60 100644
+--- a/src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala
++++ b/src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala
+@@ -93,7 +93,7 @@ trait BitFieldsVec { this: Riscv32BitInst =>
+   def isVecArith = {
+     this.OPCODE5Bit === xiangshan.backend.decode.isa.bitfield.OPCODE5Bit.OP_V ||
+       xiangshan.backend.fu.vector.VdotEncoding.instruction === this.ALL ||
+-      xiangshan.backend.fu.vector.VdotEncoding.accumulateInstruction === this.ALL
++      xiangshan.backend.fu.vector.VdotEncoding.isAccumulating(this.ALL)
+   }
+ 
+   def isOPIVV = {
+diff --git a/src/main/scala/xiangshan/backend/fu/vector/Vdot.scala b/src/main/scala/xiangshan/backend/fu/vector/Vdot.scala
+index 96c8c438058cb5bdd995e9d91a7dc144803d32dd..ce175c8ded9e40a8b96156ac86ed8d3a07d9b3d0 100644
+--- a/src/main/scala/xiangshan/backend/fu/vector/Vdot.scala
++++ b/src/main/scala/xiangshan/backend/fu/vector/Vdot.scala
+@@ -11,6 +11,14 @@ object VdotEncoding {
+   def op = "b100000000".U(9.W)
+   val accumulateInstruction = BitPat("b000001???????????000?????0001011")
+   def accOp = "b100000001".U(9.W)
++  val dualAccumulateInstruction = BitPat("b000010???????????000?????0001011")
++  def dualAccOp = "b100000010".U(9.W)
++  val rowAccumulateInstruction = BitPat("b000011???????????000?????0001011")
++  def rowAccOp = "b100000011".U(9.W)
++  def usesBothLanes(opType: UInt): Bool = opType === dualAccOp || opType === rowAccOp
++  def isAccumulating(instruction: UInt): Bool =
++    accumulateInstruction === instruction || dualAccumulateInstruction === instruction || rowAccumulateInstruction === instruction
++  def isDot(opType: UInt): Bool = opType === op || opType === accOp || usesBothLanes(opType)
+ }
+ 
+ /** Two stages, enabled by the existing vector FU pipeline's stage enables.
+@@ -40,6 +48,41 @@ class VdotDatapath extends Module {
+   io.result := result
+ }
+ 
++/** Carry-save reduction with a single final carry-propagating addition. */
++private[vector] object VdotSum {
++  def compressLayer(terms: Seq[UInt]): Seq[UInt] =
++    terms.grouped(3).flatMap {
++      case Seq(a, b, c) =>
++        val carry = (a & b) | (a & c) | (b & c)
++        Seq(a ^ b ^ c, (carry << 1)(31, 0))
++      case remaining => remaining
++    }.toSeq
++
++  def compress(terms: Seq[UInt]): Seq[UInt] =
++    if (terms.size <= 2) terms else compress(compressLayer(terms))
++
++  def prefixAdd(a: UInt, b: UInt): UInt = {
++    val originalPropagate = (a ^ b).asBools.toSeq
++    var generate = (a & b).asBools.toSeq
++    var propagate = originalPropagate
++    for (distance <- Seq(1, 2, 4, 8, 16)) {
++      val oldGenerate = generate
++      val oldPropagate = propagate
++      generate = (0 until 32).map { i =>
++        if (i < distance) oldGenerate(i)
++        else oldGenerate(i) || (oldPropagate(i) && oldGenerate(i - distance))
++      }
++      propagate = (0 until 32).map { i =>
++        if (i < distance) oldPropagate(i)
++        else oldPropagate(i) && oldPropagate(i - distance)
++      }
++    }
++    VecInit((0 until 32).map { i =>
++      originalPropagate(i) ^ (if (i == 0) false.B else generate(i - 1))
++    }).asUInt
++  }
++}
++
+ /** Experimental fused accumulator. Both operations share the eight multipliers.
+   * The caller supplies zero for vdot, or old vd[31:0] for vdot.acc.
+   * Addition wraps modulo 2^32; the upper 96 result bits are always zero.
+@@ -60,34 +103,7 @@ class VdotAccDatapath(useCarrySave: Boolean = true, usePrefix: Boolean = false,
+   for (i <- 0 until 8) {
+     inputProducts(i) := io.vs1(8*i+7, 8*i).asSInt * io.vs2(8*i+7, 8*i).asSInt
+   }
+-  private def compressLayer(terms: Seq[UInt]): Seq[UInt] = {
+-      terms.grouped(3).flatMap { group =>
+-        if (group.size < 3) group
+-        else {
+-          val a = group(0); val b = group(1); val c = group(2)
+-          val majority = (a & b) | (a & c) | (b & c)
+-          Seq(a ^ b ^ c, (majority << 1)(31, 0))
+-        }
+-      }.toSeq
+-  }
+-  private def compress(terms: Seq[UInt]): Seq[UInt] = {
+-    if (terms.size <= 2) terms else compress(compressLayer(terms))
+-  }
+-  private def prefixAdd(a: UInt, b: UInt): UInt = {
+-    val originalPropagate = (a ^ b).asBools.toSeq
+-    var generate = (a & b).asBools.toSeq
+-    var propagate = originalPropagate
+-    for (distance <- Seq(1, 2, 4, 8, 16)) {
+-      val oldGenerate = generate
+-      val oldPropagate = propagate
+-      generate = (0 until 32).map(i => if (i < distance) oldGenerate(i)
+-        else oldGenerate(i) || (oldPropagate(i) && oldGenerate(i-distance)))
+-      propagate = (0 until 32).map(i => if (i < distance) oldPropagate(i)
+-        else oldPropagate(i) && oldPropagate(i-distance))
+-    }
+-    VecInit((0 until 32).map(i => originalPropagate(i) ^
+-      (if (i == 0) false.B else generate(i-1)))).asUInt
+-  }
++  import VdotSum._
+   val nextResult = if (retimeFirstCompression) {
+     // Move one compressor layer before the first register boundary. Multipliers
+     // remain shared by dot and dot.acc; two enabled edges and II=1 are retained.
+@@ -114,3 +130,19 @@ class VdotAccDatapath(useCarrySave: Boolean = true, usePrefix: Boolean = false,
+   when(io.enable2) { result := nextResult }
+   io.result := Cat(0.U(96.W), result)
+ }
++
++/** Reduce the eight signed products already registered by VIMac64b.
++  * The caller aligns the accumulator with those products in the FU pipeline.
++  */
++class VdotProductReduction extends Module {
++  val io = IO(new Bundle {
++    val products = Input(UInt(128.W))
++    val acc = Input(UInt(32.W))
++    val result = Output(UInt(128.W))
++  })
++  val products = (0 until 8).map { lane =>
++    io.products(16 * lane + 15, 16 * lane).asSInt.pad(32).asUInt
++  }
++  val terms = VdotSum.compress(products :+ io.acc)
++  io.result := Cat(0.U(96.W), VdotSum.prefixAdd(terms(0), terms(1)))
++}
+diff --git a/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala b/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
+index 0be47127103b084cd11a46c836e9b9391884bb95..94a067a16b9092fae19ba9ba88f9dbee5b1e4d70 100644
+--- a/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
++++ b/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
+@@ -7,7 +7,7 @@ import utility.XSError
+ import xiangshan.backend.fu.FuConfig
+ import xiangshan.backend.fu.vector.Bundles.VSew
+ import xiangshan.backend.fu.vector.utils.VecDataSplitModule
+-import xiangshan.backend.fu.vector.{Mgu, Utils, VecPipedFuncUnit, VecSrcTypeModule, VdotAccDatapath, VdotEncoding}
++import xiangshan.backend.fu.vector.{Mgu, Utils, VecPipedFuncUnit, VecSrcTypeModule, VdotEncoding, VdotProductReduction}
+ import xiangshan.ExceptionNO
+ import yunsuan.VialuFixType
+ import yunsuan.encoding.Opcode.VimacOpcode
+@@ -51,8 +51,15 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
+   private val numVecModule = dataWidth / dataWidthOfDataModule
+ 
+   // io alias
+-  private val opcode  = VimacType.getOpcode(fuOpType)
+-  private val format  = VimacType.getFormat(fuOpType)
++  private val inIsDot = VdotEncoding.isDot(fuOpType)
++  private val stage1IsDot = VdotEncoding.isDot(ctrlVec(1).fuOpType)
++  private val inIsDualAcc = fuOpType === VdotEncoding.dualAccOp
++  private val inUsesBothLanes = VdotEncoding.usesBothLanes(fuOpType)
++  private val stage1UsesBothLanes = VdotEncoding.usesBothLanes(ctrlVec(1).fuOpType)
++  // Select signed, non-widening e8 multiplication before the vector split.
++  private val macOp = Mux(inIsDot, VimacType.vmul, fuOpType)
++  private val opcode  = VimacType.getOpcode(macOp)
++  private val format  = VimacType.getFormat(macOp)
+   private val widen   = format === VimacType.FMT.VVW
+   private val exchangeVs2Vd = VimacOpcode.overWriteMultiplicand(opcode)
+ 
+@@ -61,21 +68,26 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
+   private val vs2Split = Module(new VecDataSplitModule(dataWidth, dataWidthOfDataModule))
+   private val vs1Split = Module(new VecDataSplitModule(dataWidth, dataWidthOfDataModule))
+   private val oldVdSplit  = Module(new VecDataSplitModule(dataWidth, dataWidthOfDataModule))
+-  private val vimacs = Seq.fill(numVecModule)(Module(new VIMac64b))
++  private val vimacs = Seq.fill(numVecModule)(Module(new VIMac64b(useParentEnable = true)))
+   private val mgu = Module(new Mgu(dataWidth))
+   require(dataWidth == 128 && latency == 2, "vdot requires the 128-bit two-cycle vector MAC slot")
+-  private val dot = Module(new VdotAccDatapath(useCarrySave = true, usePrefix = true, retimeFirstCompression = true))
+-  dot.io.vs1 := vs1
+-  dot.io.vs2 := vs2
+-  dot.io.acc := Mux(fuOpType === VdotEncoding.accOp, oldVd(31, 0), 0.U(32.W))
+-  dot.io.enable1 := regEnable(1)
+-  dot.io.enable2 := regEnable(2)
++  private val dot = Module(new VdotProductReduction)
++  private val accStage1 = RegEnable(Mux(fuOpType === VdotEncoding.op, 0.U(32.W), oldVd(31, 0)),
++    regEnable(1) && inIsDot)
++  private val accStage2 = RegEnable(accStage1, regEnable(2) && stage1IsDot)
++  dot.io.products := vimacs.head.io.fullProducts.get
++  dot.io.acc := accStage2
++  private val upperDot = Module(new VdotProductReduction)
++  private val upperAccStage1 = RegEnable(oldVd(63, 32), regEnable(1) && inUsesBothLanes)
++  private val upperAccStage2 = RegEnable(upperAccStage1, regEnable(2) && stage1UsesBothLanes)
++  upperDot.io.products := vimacs(1).io.fullProducts.get
++  upperDot.io.acc := upperAccStage2
+ 
+   /**
+     * [[typeMod]]'s in connection
+     */
+-  typeMod.io.in.fuOpType := fuOpType
+-  typeMod.io.in.vsew := vsew
++  typeMod.io.in.fuOpType := macOp
++  typeMod.io.in.vsew := Mux(inIsDot, VSew.e8, vsew)
+   typeMod.io.in.isReverse := isReverse
+   typeMod.io.in.isExt := isExt
+   typeMod.io.in.isDstMask := vecCtrl.isDstMask
+@@ -105,7 +117,11 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
+ 
+   vimacs.zipWithIndex.foreach {
+     case (mod, i) =>
+-      mod.io.fire        := io.in.valid
++      // Eight-term dots use the lower lane. Dual accumulation broadcasts vs1
++      // and keeps the two halves of vs2 independent.
++      val dotLane = (i == 0).B
++      mod.io.fire        := regEnable(1) && (dotLane || !inIsDot || inUsesBothLanes)
++      mod.io.advanceStage2.get := regEnable(2) && (dotLane || !stage1IsDot || stage1UsesBothLanes)
+       mod.io.info.vm     := vm
+       mod.io.info.ma     := vma
+       mod.io.info.ta     := vta
+@@ -117,7 +133,7 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
+       mod.io.srcType(0)  := typeMod.io.out.vs2Type
+       mod.io.srcType(1)  := typeMod.io.out.vs1Type
+       mod.io.vdType      := typeMod.io.out.vdType
+-      mod.io.vs1         := vs1VecUsed(i)
++      mod.io.vs1         := (if (i == 0) vs1VecUsed(i) else Mux(inIsDualAcc, vs1VecUsed(0), vs1VecUsed(i)))
+       mod.io.vs2         := Mux(!exchangeVs2Vd, vs2VecUsed(i), oldVdVecUsed(i))
+       mod.io.oldVd       := Mux(!exchangeVs2Vd, oldVdVecUsed(i), vs2VecUsed(i))
+       mod.io.highHalf    := VimacOpcode.highHalf(opcode)
+@@ -152,10 +168,13 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
+   mgu.io.in.info.dstMask := 0.B
+   mgu.io.in.isIndexedVls := false.B
+ 
+-  private val outIsDot = outCtrl.fuOpType === VdotEncoding.op || outCtrl.fuOpType === VdotEncoding.accOp
++  private val outIsDot = VdotEncoding.isDot(outCtrl.fuOpType)
++  private val outUsesBothLanes = VdotEncoding.usesBothLanes(outCtrl.fuOpType)
++  private val requiredDotVl = Mux(outCtrl.fuOpType === VdotEncoding.rowAccOp, 16.U, 8.U)
+   private val dotIllegal = outVecCtrl.vill || outVecCtrl.vsew =/= 0.U ||
+-    outVecCtrl.vlmul =/= 0.U || outVl =/= 8.U || outVstart =/= 0.U || !outVm
+-  io.out.bits.res.data := Mux(outIsDot, dot.io.result, mgu.io.out.vd)
++    outVecCtrl.vlmul =/= 0.U || outVl =/= requiredDotVl || outVstart =/= 0.U || !outVm
++  private val dotResult = Cat(0.U(64.W), Mux(outUsesBothLanes, upperDot.io.result(31, 0), 0.U(32.W)), dot.io.result(31, 0))
++  io.out.bits.res.data := Mux(outIsDot, dotResult, mgu.io.out.vd)
+   io.out.bits.res.vxsat.get := !outIsDot && (outVxsat & mgu.io.out.active).orR
+   io.out.bits.ctrl.exceptionVec.get(ExceptionNO.illegalInstr) :=
+     Mux(outIsDot, dotIllegal, mgu.io.out.illegal)

@@ -1,0 +1,90 @@
+diff --git a/src/isa/riscv64/include/isa-all-instr.h b/src/isa/riscv64/include/isa-all-instr.h
+index 55da20f2ddd2f3dd260ce21873218e67e6349c98..2d0fe555de954498b7ef4c5f5aa77aaac6ffd6bd 100644
+--- a/src/isa/riscv64/include/isa-all-instr.h
++++ b/src/isa/riscv64/include/isa-all-instr.h
+@@ -155,7 +155,7 @@
+ 
+ #ifdef CONFIG_RVV
+ #define VECTOR_INSTR_TERNARY(f) \
+-  f(vdot) f(vdot_acc) \
++  f(vdot) f(vdot_acc) f(vdot2_acc) f(vdot16_acc) f(vdot4_acc) \
+   f(vadd) f(vsub) f(vrsub) f(vminu) f(vmin) \
+   f(vmaxu) f(vmax) f(vand) f(vor) f(vxor) \
+   f(vrgather) f(vrgatherei16) \
+diff --git a/src/isa/riscv64/instr/decode.c b/src/isa/riscv64/instr/decode.c
+index c7c5ef901735457655bac060db741c8fa7417900..3b9a9733060fd71f837cea07169efa2b10a8b31b 100644
+--- a/src/isa/riscv64/instr/decode.c
++++ b/src/isa/riscv64/instr/decode.c
+@@ -99,6 +99,9 @@ def_THelper(main) {
+ #ifdef CONFIG_RVV
+   def_INSTR_IDTAB("000000 ? ????? ????? 000 ????? 00010 11", OP_V, vdot);
+   def_INSTR_IDTAB("000001 ? ????? ????? 000 ????? 00010 11", OP_V, vdot_acc);
++  def_INSTR_IDTAB("000010 ? ????? ????? 000 ????? 00010 11", OP_V, vdot2_acc);
++  def_INSTR_IDTAB("000011 ? ????? ????? 000 ????? 00010 11", OP_V, vdot16_acc);
++  def_INSTR_IDTAB("000100 ? ????? ????? 000 ????? 00010 11", OP_V, vdot4_acc);
+   def_INSTR_IDTAB("??????? ????? ????? ??? ????? 10101 ??", OP_V  , OP_V);
+ #endif // CONFIG_RVV
+ #ifdef CONFIG_RV_AME
+diff --git a/src/isa/riscv64/instr/rvv/vcompute.h b/src/isa/riscv64/instr/rvv/vcompute.h
+index f0764807a74c362aa48219a799d5048ba2d06d95..aa6ef70254f604e1b627b415773b12313bc7d1e2 100644
+--- a/src/isa/riscv64/instr/rvv/vcompute.h
++++ b/src/isa/riscv64/instr/rvv/vcompute.h
+@@ -22,7 +22,7 @@
+ // Both ordinary and threaded NEMU execute headers include this body. A macro
+ // keeps the arithmetic identical without defining a function inside execute().
+ // All sources and the optional old accumulator are read before the first write.
+-#define CUSTOM_VDOT(accumulate) do { \
++#define CUSTOM_VDOT(accumulate, groups, continuous, packed_weights) do { \
+   require_vector(true); \
+   if (vstart->val != 0) longjmp_exception(EX_II); \
+   /* Mirror the existing vector decoder's early legality checks. */ \
+@@ -31,24 +31,40 @@
+        ((id_src1->reg | id_src2->reg | id_dest->reg) & ((1u << custom_lmul) - 1u))) || \
+       (!s->vm && id_dest->reg == 0)) longjmp_exception(EX_II); \
+   if (VLEN != 128 || vtype->vsew != 0 || vtype->vlmul != 0 || \
+-      vl->val != 8 || !s->vm) { \
++      vl->val != ((continuous) ? 16 : 8) || !s->vm) { \
+     cpu.trapInfo.vdot_config_fault = true; \
+     longjmp_exception(EX_II); \
+   } \
+-  const uint32_t old_accumulator = (accumulate) ? (uint32_t)vreg_l(id_dest->reg, 0) : 0; \
+-  int32_t result = 0; \
+-  for (int i = 0; i < 8; ++i) { \
+-    result += (int32_t)(int8_t)vreg_b(id_src1->reg, i) * \
+-              (int32_t)(int8_t)vreg_b(id_src2->reg, i); \
++  const uint64_t old_accumulators = (accumulate) ? vreg_l(id_dest->reg, 0) : 0; \
++  uint64_t result = 0; \
++  for (unsigned group = 0; group < (groups); ++group) { \
++    uint32_t sum = (uint32_t)(old_accumulators >> (32 * group)); \
++    for (unsigned i = 0; i < 8; ++i) { \
++      const unsigned lane = 8 * group + i; \
++      const int32_t activation = (int8_t)vreg_b(id_src1->reg, (continuous) ? lane : i); \
++      int32_t weight; \
++      if (packed_weights) { \
++        const int32_t nibble = (vreg_b(id_src2->reg, lane / 2) >> (4 * (lane % 2))) & 15; \
++        weight = (nibble ^ 8) - 8; \
++      } else { \
++        weight = (int8_t)vreg_b(id_src2->reg, lane); \
++      } \
++      const int32_t product = activation * weight; \
++      sum += (uint32_t)product; \
++    } \
++    result |= (uint64_t)sum << (32 * group); \
+   } \
+-  vreg_l(id_dest->reg, 0) = old_accumulator + (uint32_t)result; \
++  vreg_l(id_dest->reg, 0) = result; \
+   vreg_l(id_dest->reg, 1) = 0; \
+   vstart->val = 0; \
+   vp_set_dirty(); \
+ } while (0)
+ 
+-def_EHelper(vdot) { CUSTOM_VDOT(false); }
+-def_EHelper(vdot_acc) { CUSTOM_VDOT(true); }
++def_EHelper(vdot) { CUSTOM_VDOT(false, 1, false, false); }
++def_EHelper(vdot_acc) { CUSTOM_VDOT(true, 1, false, false); }
++def_EHelper(vdot2_acc) { CUSTOM_VDOT(true, 2, false, false); }
++def_EHelper(vdot16_acc) { CUSTOM_VDOT(true, 2, true, false); }
++def_EHelper(vdot4_acc) { CUSTOM_VDOT(true, 2, true, true); }
+ #undef CUSTOM_VDOT
+ 
+ def_EHelper(vadd) {

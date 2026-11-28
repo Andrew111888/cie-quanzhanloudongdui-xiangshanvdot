@@ -43,5 +43,46 @@
     "experiments/acc/reference/VdotAccPlainDatapath.sv": "2583105ad138cfcff9aee0bfc84d39254cdea5e46597ccc63ffaf13952148c64",
     "experiments/acc/reference/VdotAccCsaPrefixDatapath.sv": "cc642d3900dc17458a91e15dcb1b3224723ba28a30029a07585d1746aa008c92",
     "experiments/acc/reference/VdotAccCsaDatapath.sv": "f47fde04eea397dbdcf43dc86dc0430456ed4c440ec5ae3daaba69b0236e4c7a"
+  },
+  "vector_dot": {
+    "yunsuan_upstream": "955921186e34bb8915806582a238181a6dc3435c",
+    "tested": {
+      "XiangShan": "113982a74c46299fa0bec5086d44afc6d0bcda49",
+      "NEMU": "53bae31dabebf991491aac2243c64834e4774b7c",
+      "YunSuan": "a810119beb45efab04843a9bb575ae2973fd84b6"
+    },
+    "patches": {
+      "patches/vector-dot/nemu.patch": "803190bd0b3ebab43d182fdc168e60f77efe301c7d84d64f6b63a25891f76f59",
+      "patches/vector-dot/xiangshan-int4.patch": "aff4b089b0702d9629bcd1e1aa117881f71f6025ae2ad3ce85265417dd6a9aee",
+      "patches/vector-dot/xiangshan.patch": "0d684b0daf882f995375029ada095ade711e7275cb8459e5223aff9fc44a9848",
+      "patches/vector-dot/yunsuan.patch": "d33d9717977a9be98a47b81d3c831f1bb95ebdd4f9ac9b440a7b807047f79bd1"
+    },
+    "patched_sources": {
+      "XiangShan": {
+        "src/main/scala/xiangshan/backend/decode/DecodeUnit.scala": "446375044be0c5af87659bea94339f8fc62a9be71bac1e4b066f5d29e739f044",
+        "src/main/scala/xiangshan/backend/decode/VecDecoder.scala": "c95fa157e8065d04f0ccae70b2bbf5fe09377699d4fa970f012dc5214ff94e12",
+        "src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala": "8177c6c5d3fbefc99cef80804ca26c3eb3d0041cf0fa14fec0b14576c5c9c1c5",
+        "src/main/scala/xiangshan/backend/fu/vector/Vdot.scala": "ee8343f3b3e8067a523e6d3558422e42c0594d8bb2899a99fc1514ad15ed8b35",
+        "src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala": "3e1eec9a584e25a8315fbf246064fbb28290f6e9bbaed16750bd017acd5e991d"
+      },
+      "NEMU": {
+        "src/isa/riscv64/include/isa-all-instr.h": "778297f337d3d86387fafeb6c5626a06abb5a071a6e65c62a0ba5966c71de0a7",
+        "src/isa/riscv64/instr/decode.c": "08daac69b58b8738b70b641f8d90de20670ba3c3f7848b4ef87f38836ef389b6",
+        "src/isa/riscv64/instr/rvv/vcompute.h": "ed34106acd1439bcc7b9ea4c2b9d3fb12800e492d2bfebab6d32e249566bfdc3",
+        "src/isa/riscv64/local-include/trapinfo.h": "33a116212fb154a012714d865c0adf159bfc98981f3f3033aa560edfaa3560f8",
+        "src/isa/riscv64/system/intr.c": "0be24282d16cad03330b5caec4b17f7d03d58970b372e5ee86380788c5511df7"
+      },
+      "YunSuan": {
+        "src/main/scala/yunsuan/vector/vectorIMAC/VIMac64b.scala": "1b1c21dbc726d813d0249153c4cb8f5904425bb308afe7ca486224b1746417d8"
+      }
+    },
+    "row16_core": "10dce9070bd91b0cd89129d2587b6cfa60c32a32",
+    "row16_sources": {
+      "src/main/scala/xiangshan/backend/decode/DecodeUnit.scala": "446375044be0c5af87659bea94339f8fc62a9be71bac1e4b066f5d29e739f044",
+      "src/main/scala/xiangshan/backend/decode/VecDecoder.scala": "5beb4ee042bfc9130c29dc8f0d0df4cf3c537bf738a2e312624e8d0def1b192d",
+      "src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala": "8177c6c5d3fbefc99cef80804ca26c3eb3d0041cf0fa14fec0b14576c5c9c1c5",
+      "src/main/scala/xiangshan/backend/fu/vector/Vdot.scala": "9d4129f0f78e6ecf3ae714120ef90b3cdb0ad381f9b2979f25c11e946cd1e5b9",
+      "src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala": "948a8edd5284db8e623d09c34274eada4dcc81f6381f7dcb7d716a76258ba50c"
+    }
   }
 }

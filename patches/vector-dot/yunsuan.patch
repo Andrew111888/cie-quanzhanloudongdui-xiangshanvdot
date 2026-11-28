@@ -1,0 +1,95 @@
+diff --git a/src/main/scala/yunsuan/vector/vectorIMAC/VIMac64b.scala b/src/main/scala/yunsuan/vector/vectorIMAC/VIMac64b.scala
+index 16864ed99e4ad1d5c0c970fdbbec992b6f5d521d..b0573ea43e87fdf5fd6507f80fab4b4cbffd6fc1 100644
+--- a/src/main/scala/yunsuan/vector/vectorIMAC/VIMac64b.scala
++++ b/src/main/scala/yunsuan/vector/vectorIMAC/VIMac64b.scala
+@@ -5,13 +5,41 @@ import chisel3.util._
+ import yunsuan.vector._
+ import yunsuan.util._
+ 
++/** Carry across a 16-bit boundary only when it belongs to the same product. */
++object VIMacSegmentedAdd {
++  def apply(lhs: UInt, rhs: UInt, sew: SewOH): UInt = {
++    val a = (0 until 8).map(i => lhs(16 * i + 15, 16 * i))
++    val b = (0 until 8).map(i => rhs(16 * i + 15, 16 * i))
++    val link = (1 until 8).map { i =>
++      if (i == 4) sew.is64
++      else if (i % 2 == 0) sew.is64 || sew.is32
++      else !sew.is8
++    }
++    val generate = link.indices.map(i => (a(i) > ~b(i)) && link(i))
++    val propagate = link.indices.map(i => (a(i) | b(i)).andR && link(i))
++    val (prefixGenerate, _) = Seq(1, 2, 4).foldLeft((generate, propagate)) {
++      case ((g, p), distance) =>
++        (g.indices.map(i => if (i < distance) g(i) else g(i) || (p(i) && g(i - distance))),
++         p.indices.map(i => if (i < distance) p(i) else p(i) && p(i - distance)))
++    }
++    VecInit(a.indices.map { i =>
++      val carry = if (i == 0) false.B else prefixGenerate(i - 1)
++      val result = Cat(a(i), carry) + Cat(b(i), carry)
++      result(16, 1)
++    }).asUInt
++  }
++}
++
+ /** 64-bit vector multiply and accumlation unit
+  *  
+  *  Support these instructions: 11.10, 11.12, 11.13, 11.14, 12.3
+  */
+-class VIMac64b extends Module {
++class VIMac64b(useParentEnable: Boolean = false) extends Module {
+   val io = IO(new Bundle {
+     val fire = Input(Bool())
++    // The shared dot path follows the parent's two accepted stage advances.
++    val advanceStage2 = Option.when(useParentEnable)(Input(Bool()))
++    val fullProducts = Option.when(useParentEnable)(Output(UInt(128.W)))
+     // val opcode = Input(new VIMacOpcode)
+     val info = Input(new VIFuInfo)
+     val srcType = Input(Vec(2, UInt(4.W)))
+@@ -30,7 +58,7 @@ class VIMac64b extends Module {
+   })
+ 
+   val fire = io.fire
+-  val fireS1 = GatedValidRegNext(fire)
++  val fireS1 = io.advanceStage2.getOrElse(GatedValidRegNext(fire))
+   val vs2 = io.vs2
+   val vs1 = io.vs1
+   val oldVd = io.oldVd
+@@ -177,35 +205,15 @@ class VIMac64b extends Module {
+   val uopIdxS1 = RegEnable(uopIdx, fire)
+   val wallaceOutReg = reduce3to2(reduce3to2(reduce3to2(wallaceOut_mid_reg, sewS1), sewS1), sewS1) // Seq(2)(UInt(128.W))
+ 
+-  // Sum of final two 128b numbers
+-  class Adder_16b(in1: UInt, in2: UInt, cin: UInt) {
+-    private val bits = Cat(0.U(1.W), in1, cin) +  Cat(0.U(1.W), in2, cin)
+-    val (cout, out) = (bits(17), bits(16, 1))
+-  }
+-  val cin_wo = Wire(Vec(8, Bool()))
+-  val cout_wo = Wire(Vec(8, Bool()))
+-  val sum_wo = Wire(Vec(8, UInt(16.W)))
+-  for (i <- 0 until 8) {
+-    val adder_16b = new Adder_16b(wallaceOutReg(0)(16*i+15, 16*i), wallaceOutReg(1)(16*i+15, 16*i), cin_wo(i))
+-    cout_wo(i) := adder_16b.cout
+-    if (i == 0) {
+-      cin_wo(i) := false.B
+-    } else if (i == 4) {
+-      cin_wo(i) := Mux(sewS1.is64, cout_wo(i-1), false.B)
+-    } else if (i % 2 == 0) {
+-      cin_wo(i) := Mux(sewS1.is64 || sewS1.is32, cout_wo(i-1), false.B)
+-    } else {
+-      cin_wo(i) := Mux(sewS1.is8, false.B, cout_wo(i-1))
+-    }
+-    sum_wo(i) := adder_16b.out
+-  }
++  val sum_wo = VIMacSegmentedAdd(wallaceOutReg(0), wallaceOutReg(1), sewS1)
+ 
+   /**
+    *  Third pipeline stage
+    *    (1) get vd  (2) vsmul  (3) vs1*vs2-vd --> -vs1*vs2+vd (vnmsac/vnmsub)
+    */
+   val walOut = Wire(UInt(128.W))
+-  walOut := RegEnable(sum_wo.asUInt, fireS1)
++  walOut := RegEnable(sum_wo, fireS1)
++  io.fullProducts.foreach(_ := walOut)
+   val sewS2 = RegEnable(sewS1, fireS1)
+   val highHalfS2 = RegEnable(highHalfS1, fireS1)
+   val widenS2 = RegEnable(widenS1, fireS1)

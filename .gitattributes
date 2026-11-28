@@ -1,5 +1,5 @@
 # Preserve upstream and generated source bytes.
-patches/*.patch -whitespace
+patches/**/*.patch -whitespace
 rtl/**/*.sv -whitespace
 experiments/acc/reference/*.sv -whitespace
 docs/data/*.csv -whitespace
