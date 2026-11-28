@@ -47,6 +47,75 @@ def check_vector_dot(root, extension):
     return len(samples)
 
 
+def check_followup(root, extension):
+    from run_vdot_followup import CHECKPOINT_SHA256, KERNELS, configurations
+
+    data = root / 'docs/data'
+    receipt = json.loads((data / '补充实验结果.json').read_text())
+    assert receipt['xiangshan_commit'] == extension['tested']['XiangShan']
+    assert receipt['nemu_commit'] == extension['tested']['NEMU']
+    for name, expected in receipt['sources'].items():
+        assert digest(root / name) == expected, name
+    count_file = data / '补充实验周期.csv'
+    assert digest(count_file) == receipt['cycles_sha256']
+    groups = {}
+    with count_file.open() as stream:
+        for row in csv.DictReader(stream):
+            key = row['suite'], row['case'], row['variant']
+            groups.setdefault(key, []).append((int(row['repeat']), int(row['cycles'])))
+
+    expected = set()
+    for name in KERNELS:
+        suite = receipt['suites'][name]
+        assert suite['difftest'] and receipt['xiangshan_commit'].startswith(suite['core'])
+        assert all(suite['artifacts'][key] == receipt['artifacts'][key] for key in receipt['artifacts'])
+        configs = {c[0]: c[1:] for c in configurations(name)}
+        assert {case['case'] for case in suite['cases']} == set(configs)
+        assert len(suite['cases']) == len(configs)
+        for case in suite['cases']:
+            label, core = case['case'], case['core']
+            m, k, edge, variant = configs[label]
+            assert (case['m'], case['k'], case['edge']) == (m, k, edge) and core == suite['core']
+            if name == 'layer':
+                assert suite['artifacts']['checkpoint'] == CHECKPOINT_SHA256
+                assert case['pass'] == f'LINEAR_PASS,{m},{k},{(k + 31) // 32}'
+                assert case['variant'] == KERNELS['packed'][variant]
+                assert case['fp32_outputs'] == m and case['group_dots'] == m * ((k + 31) // 32)
+            if edge:
+                assert case['pass'] == 'PACKED_PASS' and label not in suite['median_cycles']
+                continue
+            medians = suite['median_cycles'][label]
+            assert set(medians) == set(KERNELS[name])
+            for kind in KERNELS[name]:
+                key = name, label, kind
+                repeats = 1 if name == 'layer' and kind in ('pack', 'complete') else 5
+                values = groups[key]
+                assert sorted(r for r, _ in values) == list(range(1, repeats + 1)), key
+                assert min(c for _, c in values) > 0 and statistics.median(c for _, c in values) == medians[kind], key
+                expected.add(key)
+    assert set(groups) == expected
+
+    phases = receipt['retirement']['phases']
+    assert phases['k'] == 512 and set(phases['variants']) == set(KERNELS['long'])
+    for variant, series in phases['variants'].items():
+        assert len(series['runs']) == 5
+        for run in series['runs']:
+            assert run['loop_iterations'] == 16
+            assert run['start_cycle'] < run['first_load_cycle'] < run['last_backedge_cycle'] < run['end_cycle']
+            assert run['setup'] + run['loop'] + run['finish'] == run['end_cycle'] - run['start_cycle']
+            assert run['vector_loads'] == (128 if variant in ('vdot', 'vdot.acc', 'rvv_chunk_reduce') else 64)
+        for kind in ('setup', 'loop', 'finish'):
+            assert series['median'][kind] == statistics.median(run[kind] for run in series['runs'])
+    exu = receipt['execution_unit']
+    assert exu['top'] == 'ExeUnit_13' and exu['integrated_writeback_ready'] == 1
+    assert exu['redirect'] == {'accepted': 13, 'killed_in_flight': 3, 'written': 10, 'latency': 2}
+    assert exu['out_of_contract_stall']['held_next'] == exu['out_of_contract_stall']['replay'] == 0
+    for picture in receipt['screenshots']:
+        assert digest(root / picture['file']) == picture['sha256'], picture['file']
+    assert len(receipt['screenshots']) == len({picture['file'] for picture in receipt['screenshots']}) == 3
+    return sum(map(len, groups.values()))
+
+
 def check(root):
     manifest = json.loads((root / 'configs/source-manifest.json').read_text())
     for group in ('patches', 'sources', 'rtl', 'baseline', 'comparison_rtl'):
@@ -219,12 +288,14 @@ def check(root):
     for path in (root / 'scripts').glob('*.py'):
         ast.parse(path.read_text(), filename=str(path))
     vector_dot_samples = check_vector_dot(root, manifest['vector_dot'])
+    followup_samples = check_followup(root, manifest['vector_dot'])
     return {'status': 'passed', 'rtl_modules': len(rtl['modules']), 'basic_cases': 6,
             'random_input_groups': 1000, 'performance_samples': 180, 'exception_cases': 48,
             'current_waveform_probes': len(probes), 'current_waveform_screenshots': len(views),
             'supplemental_gemv_samples': 180 if supplement_path.exists() else 0,
             'mixed_control_custom_commits': 200 if supplement_path.exists() else 0,
-            'packed_weight_performance_samples': vector_dot_samples}
+            'packed_weight_performance_samples': vector_dot_samples,
+            'followup_performance_samples': followup_samples}
 
 
 if __name__ == '__main__':
