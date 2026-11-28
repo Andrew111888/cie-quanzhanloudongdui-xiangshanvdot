@@ -434,7 +434,7 @@
     "cycle_count": 71832,
     "terminal_screenshot": {
       "file": "docs/figures/vdot-basic-terminal.png",
-      "sha256": "0705f403dedf52d17b483d1a6b0fcfd8cd1d0eef63e73d7e5446fb482536df65",
+      "sha256": "7523858f255174ac6e6efad875d3cf08947eb83e155f10b05ac782c2aab287b6",
       "method": "actual_terminal_window_capture_of_completed_run_log",
       "displayed_cases_match_raw_log": true,
       "case_count": 6,
