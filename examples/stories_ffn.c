@@ -5,10 +5,12 @@
 
 volatile uint32_t expected_illegal;
 enum { group = 32, tile = 8, repeats = 5 };
-typedef uint64_t kernel(const int8_t *, const void *, unsigned,
-                        volatile uint32_t (*)[4], uintptr_t);
-extern kernel gemv_int4, gemv_rvv_int4, gemv_rvv_segmented, gemv_rvv_unit_stride;
-static kernel *const kernels[] = {gemv_int4, gemv_rvv_int4, gemv_rvv_segmented, gemv_rvv_unit_stride};
+typedef void kernel(const int8_t *, const void *, unsigned,
+                    volatile uint32_t (*)[4], uintptr_t);
+extern kernel gemv_int4_ffn, gemv_rvv_int4_ffn, gemv_rvv_segmented_ffn, gemv_rvv_unit_stride_ffn;
+static kernel *const kernels[] = {
+  gemv_int4_ffn, gemv_rvv_int4_ffn, gemv_rvv_segmented_ffn, gemv_rvv_unit_stride_ffn,
+};
 
 struct matrix {
   const uint8_t (*bytes)[group / 2];

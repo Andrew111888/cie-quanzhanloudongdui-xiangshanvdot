@@ -47,7 +47,8 @@ def workloads(suite):
     elif suite == "ffn":
         sources = ("examples/stories_ffn.c", "examples/gemv_int4.S", "examples/gemv_segmented.S")
         for variant, name in enumerate(KERNELS["packed"]):
-            flags = ("-DGEMV_M=8", f"-DFFN_VARIANT={variant}", "-ffp-contract=off", "-fno-math-errno")
+            flags = ("-DGEMV_M=8", "-DGEMV_FFN", f"-DFFN_VARIANT={variant}",
+                     "-ffp-contract=off", "-fno-math-errno")
             yield Workload(name, "FFN", sources, flags)
     else:
         for name, marker in REGRESSION:

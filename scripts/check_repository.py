@@ -14,7 +14,58 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def check_vector_dot(root, extension):
+def check_sources(root, hashes, timed_equivalence):
+    for name, expected in hashes.items():
+        actual = digest(root / name)
+        if actual == expected:
+            continue
+        # Historical microbenchmarks are bound to the original assembly text.
+        # The FFN build adds alternate entries while preserving the timed objects.
+        equivalent = timed_equivalence.get(name, {})
+        assert equivalent.get('archived_sha256') == expected, name
+        assert equivalent['current_sha256'] == actual, name
+
+
+def check_ffn(root):
+    from run_vdot_followup import KERNELS
+
+    data = root / 'docs/data'
+    receipt = json.loads((data / '前馈子层验证.json').read_text())
+    check_sources(root, receipt['source_sha256'], {})
+    source = data / '前馈子层周期.csv'
+    assert digest(source) == receipt['cycles_sha256']
+    samples = {}
+    with source.open() as stream:
+        for row in csv.DictReader(stream):
+            samples.setdefault(row['kernel'], []).append((int(row['repeat']), int(row['cycles'])))
+    assert set(samples) == set(receipt['runs']) == set(KERNELS['packed'])
+    for name, rows in samples.items():
+        assert sorted(repeat for repeat, _ in rows) == list(range(1, 6)), name
+        cycles = [count for _, count in rows]
+        run = receipt['runs'][name]
+        assert min(cycles) > 0 and statistics.median(cycles) == run['median_cycles']
+        assert [min(cycles), max(cycles)] == run['cycle_range']
+        assert run['rtl_exit'] == run['nemu_exit'] == 0 and run['difftest']
+        assert run['self_check'] == receipt['self_check'] and run['core'] == receipt['core']
+    baseline = min((name for name in samples if name != 'vdot4.acc'),
+                   key=lambda name: receipt['runs'][name]['median_cycles'])
+    assert baseline == receipt['fastest_rvv']
+    assert receipt['speedup'] == receipt['runs'][baseline]['median_cycles'] / receipt['runs']['vdot4.acc']['median_cycles']
+    screen = receipt['terminal_screenshot']
+    assert digest(root / screen['file']) == screen['sha256']
+    for name in ('vdot4.acc', 'rvv_unit_stride'):
+        assert screen['source_log_sha256'][name + '.log'] == receipt['runs'][name]['rtl_log_sha256']
+
+    equivalent = receipt['timed_objects']['sources']
+    assert set(equivalent) == {'examples/gemv_int4.S', 'examples/gemv_segmented.S'}
+    for name, record in equivalent.items():
+        assert record['current_sha256'] == receipt['source_sha256'][name]
+        assert set(record['object_sha256']) == {'1', '4', '8'}
+        assert all(re.fullmatch(r'[a-f0-9]{64}', value) for value in record['object_sha256'].values())
+    return equivalent, sum(map(len, samples.values()))
+
+
+def check_vector_dot(root, extension, timed_equivalence):
     from run_vector_dot import summarize
 
     for path, expected in extension['patches'].items():
@@ -23,8 +74,7 @@ def check_vector_dot(root, extension):
     assert receipt['status'] == 'passed' and receipt['difftest']
     assert extension['tested']['XiangShan'].startswith(receipt['core'])
     assert receipt['reference'] == extension['tested']['NEMU']
-    for name, expected in receipt['source_sha256'].items():
-        assert digest(root / name) == expected, name
+    check_sources(root, receipt['source_sha256'], timed_equivalence)
     tests = receipt['tests']
     assert all(test['core'] == receipt['core'] and test['rtl_exit'] == test['nemu_exit'] == 0 for test in tests)
     assert sum(test.get('random_inputs', 0) for test in tests) == 1000
@@ -47,15 +97,14 @@ def check_vector_dot(root, extension):
     return len(samples)
 
 
-def check_followup(root, extension):
+def check_followup(root, extension, timed_equivalence):
     from run_vdot_followup import CHECKPOINT_SHA256, KERNELS, configurations
 
     data = root / 'docs/data'
     receipt = json.loads((data / '补充实验结果.json').read_text())
     assert receipt['xiangshan_commit'] == extension['tested']['XiangShan']
     assert receipt['nemu_commit'] == extension['tested']['NEMU']
-    for name, expected in receipt['sources'].items():
-        assert digest(root / name) == expected, name
+    check_sources(root, receipt['sources'], timed_equivalence)
     count_file = data / '补充实验周期.csv'
     assert digest(count_file) == receipt['cycles_sha256']
     groups = {}
@@ -287,15 +336,17 @@ def check(root):
                 assert (path.parent / target.split('#')[0]).is_file(), (str(path.relative_to(root)), target)
     for path in (root / 'scripts').glob('*.py'):
         ast.parse(path.read_text(), filename=str(path))
-    vector_dot_samples = check_vector_dot(root, manifest['vector_dot'])
-    followup_samples = check_followup(root, manifest['vector_dot'])
+    timed_equivalence, ffn_samples = check_ffn(root)
+    vector_dot_samples = check_vector_dot(root, manifest['vector_dot'], timed_equivalence)
+    followup_samples = check_followup(root, manifest['vector_dot'], timed_equivalence)
     return {'status': 'passed', 'rtl_modules': len(rtl['modules']), 'basic_cases': 6,
             'random_input_groups': 1000, 'performance_samples': 180, 'exception_cases': 48,
             'current_waveform_probes': len(probes), 'current_waveform_screenshots': len(views),
             'supplemental_gemv_samples': 180 if supplement_path.exists() else 0,
             'mixed_control_custom_commits': 200 if supplement_path.exists() else 0,
             'packed_weight_performance_samples': vector_dot_samples,
-            'followup_performance_samples': followup_samples}
+            'followup_performance_samples': followup_samples,
+            'ffn_performance_samples': ffn_samples}
 
 
 if __name__ == '__main__':
