@@ -1545,8 +1545,8 @@
     },
     {
       "file": "docs/figures/followup-results-terminal.png",
-      "sha256": "258110546b841bd795cff7b32ef5388cca805111483d3acc6f45258eba8aa1d5",
-      "method": "local xterm window capture of the two raw RTL logs",
+      "sha256": "b9f5a6ce8eefc40bf97b015028900650f424a146841265a74aeab811bfb90881",
+      "method": "Local Ghostty window capture in the original Catppuccin Macchiato theme",
       "source_log_sha256": {
         "packed.log": "ab118f2af9973486d69f97fb5edeec7f5fb7f04917ced76c4a95810e3d2ec5bc",
         "projection.log": "eb05fa1c3ecb315c19c7ba751e3b9ce2e92914c11eb6f2636d2c9a6114cff59d",
