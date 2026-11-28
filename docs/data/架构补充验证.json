@@ -404,11 +404,9 @@
     "scripts/evaluate_operand_isolation.py": "03399aab7186ce1575c1891f92d5d19e4d47dd892268de9268709a23255ce461",
     "experiments/isolation/IsolationCompare.sv": "14c6b0c8b5c943c4c77bd1d07c267947c492eb142a86aa65c77b166754d8fa2b",
     "experiments/isolation/isolation_test.cpp": "34d1814cdebfc3b1707f984cdee589e199dafcc3e58c58a8d674fd27cce940af",
-    "scripts/plot_architecture_results.py": "8c362a349a83e42a3f086dc5ba791694f4166f91e911794ae56795246d6b0af3",
     "docs/figures/gemv-measured-ratios.svg": "dbf63bd83eaac5053f3f9d840ed75859c582524770496c8e16e8e0df5d3519b2",
     "docs/figures/control-redirect-gtkwave.png": "859e930baf0260b30d2593827ef9e82d20ee25f0a2a05a7bb2565fb77d24b2f0",
     "docs/figures/isolation-stage1-activity.svg": "80c5aeb85d133814049ce79f7b99e9c6fa0f8001ee1c5075387f6dacc54f1b47",
-    "scripts/plot_verification_evidence.py": "e0f024adbda740c3c41cd314394b78c283aad36ef141439d0579c28effb35427",
     "scripts/run_isolation_wave.py": "f06b8b8b5ffafe32adea4190b70d528aa88c752ef7501e6f789c9acd30e640af",
     "docs/data/图证核对.json": "37fb88201c1b0b9e0ba6b77e6f4b95d921746c45fc21de71479e1706bc3d4ce6",
     "docs/figures/vdot-source-dependencies.svg": "52b68bc9c00edd27640744e88ed7b7a28372bfa222a8c3ed33102ca3a8b3c329",
@@ -1092,8 +1090,6 @@
         "TOP.SimTop.cpu.l_soc.core_with_l2.core.backend.inner_ctrlBlock.rob.io_commits_info_0_debug_pc"
       ]
     },
-    "plot_script": "scripts/plot_architecture_results.py",
-    "plot_script_sha256": "8c362a349a83e42a3f086dc5ba791694f4166f91e911794ae56795246d6b0af3",
     "source_data": {
       "docs/data/GEMV周期.csv": "c8c2bdf924e63f05c0304d9e3d312be3e24081293e54dcfa1694eff3d0ba9056",
       "docs/data/GEMV对照.csv": "a11e40712a51c833913389a8c507007aa54ce28afac57a18177d025eecb5e73c"
