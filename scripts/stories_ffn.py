@@ -66,11 +66,13 @@ def float_array(name, values):
     return f"static const float {name}[{len(values)}] = {initializer(x.hex() + 'f' for x in values)};"
 
 
-def prepare_ffn(checkpoint, output):
+def prepare_ffn(checkpoint, output, token=1):
     if digest(checkpoint) != CHECKPOINT_SHA256:
         raise ValueError("expected the published llama2.c Stories260K v0 checkpoint")
     data = checkpoint.read_bytes()
     dim, hidden, layers, heads, kv_heads, vocab, _ = struct.unpack_from("<7i", data)
+    if not 0 <= token < vocab:
+        raise ValueError(f"token {token} is outside the Stories260K vocabulary")
     head_width = dim // heads
     kv_width = head_width * kv_heads
     offset = 28
@@ -85,7 +87,6 @@ def prepare_ffn(checkpoint, output):
         values = read(columns * rows, layers)
         return [values[start:start + columns] for start in range(0, len(values), columns)]
 
-    token = 1
     embedding = read(vocab * dim)[token * dim:(token + 1) * dim]
     attention_norm = read(dim, layers)
     offset += 4 * layers * (dim * dim + kv_width * dim)  # Skip Wq and Wk.

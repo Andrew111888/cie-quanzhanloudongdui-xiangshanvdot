@@ -45,6 +45,8 @@ def replay(upstream, pin, patches, expected):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--vector-dot", action="store_true", help="Check the shared MAC and INT4 extensions.")
+    extension_order = ("int4-init-high", "grouped", "int4-full-group")
+    parser.add_argument("--extension", choices=extension_order)
     parser.add_argument("--dependencies", type=Path, default=root / "third_party")
     args = parser.parse_args()
     dependency = args.dependencies.resolve()
@@ -54,7 +56,8 @@ def main():
     expected = manifest["patched_sources"]
     paths = {"XiangShan": dependency / "XiangShan", "NEMU": dependency / "NEMU"}
     patches = {"XiangShan": [root / "patches/xiangshan.patch"], "NEMU": [root / "patches/nemu.patch"]}
-    if args.vector_dot:
+    shared_mac = args.vector_dot or args.extension is not None
+    if shared_mac:
         extension = manifest["vector_dot"]
         pins = {**pins, "YunSuan": extension["yunsuan_upstream"]}
         expected = extension["patched_sources"]
@@ -64,9 +67,23 @@ def main():
             sequence.append(root / "patches/vector-dot" / (name.lower() + ".patch"))
         replay(paths["XiangShan"], pins["XiangShan"], patches["XiangShan"], extension["row16_sources"])
         patches["XiangShan"].append(root / "patches/vector-dot/xiangshan-int4.patch")
+    if args.extension:
+        additional = manifest["dot_extensions"][args.extension]
+        expected = additional["patched_sources"]
+        for path, checksum in additional["patches"].items():
+            assert digest(root / path) == checksum, path
+        for name in ("XiangShan", "NEMU"):
+            for suffix in extension_order:
+                patches[name].append(root / f"patches/vector-dot/{name.lower()}-{suffix}.patch")
+                if suffix == args.extension:
+                    break
+        if args.extension == "int4-full-group":
+            patches["YunSuan"].append(root / "patches/vector-dot/yunsuan-int4-full-group.patch")
     results = {name: replay(paths[name], pins[name], sequence, expected[name])
                for name, sequence in patches.items()}
-    output = root / "reports" / ("vector-dot-patch-replay.json" if args.vector_dot else "patch-replay.json")
+    label = args.extension or ("vector-dot" if shared_mac else "")
+    filename = f"{label}-patch-replay.json" if label else "patch-replay.json"
+    output = root / "reports" / filename
     output.parent.mkdir(exist_ok=True)
     write_json(output, results)
 

@@ -1,0 +1,68 @@
+diff --git a/src/isa/riscv64/include/isa-all-instr.h b/src/isa/riscv64/include/isa-all-instr.h
+index a96da0b..49de385 100644
+--- a/src/isa/riscv64/include/isa-all-instr.h
++++ b/src/isa/riscv64/include/isa-all-instr.h
+@@ -155,7 +155,7 @@
+ 
+ #ifdef CONFIG_RVV
+ #define VECTOR_INSTR_TERNARY(f) \
+-  f(vdot) f(vdot_acc) f(vdot2_acc) f(vdot16_acc) f(vdot4_acc) f(vdot4_init) f(vdot4h_acc) \
++  f(vdot) f(vdot_acc) f(vdot2_acc) f(vdot16_acc) f(vdot4_acc) f(vdot4_init) f(vdot4h_acc) f(vdot_grouped) \
+   f(vadd) f(vsub) f(vrsub) f(vminu) f(vmin) \
+   f(vmaxu) f(vmax) f(vand) f(vor) f(vxor) \
+   f(vrgather) f(vrgatherei16) \
+diff --git a/src/isa/riscv64/instr/decode.c b/src/isa/riscv64/instr/decode.c
+index 8eaea62..81f03f1 100644
+--- a/src/isa/riscv64/instr/decode.c
++++ b/src/isa/riscv64/instr/decode.c
+@@ -104,6 +104,7 @@ def_THelper(main) {
+   def_INSTR_IDTAB("000100 ? ????? ????? 000 ????? 00010 11", OP_V, vdot4_acc);
+   def_INSTR_IDTAB("000101 ? ????? ????? 000 ????? 00010 11", OP_V, vdot4_init);
+   def_INSTR_IDTAB("000110 ? ????? ????? 000 ????? 00010 11", OP_V, vdot4h_acc);
++  def_INSTR_IDTAB("000111 ? ????? ????? 000 ????? 00010 11", OP_V, vdot_grouped);
+   def_INSTR_IDTAB("??????? ????? ????? ??? ????? 10101 ??", OP_V  , OP_V);
+ #endif // CONFIG_RVV
+ #ifdef CONFIG_RV_AME
+diff --git a/src/isa/riscv64/instr/rvv/vcompute.h b/src/isa/riscv64/instr/rvv/vcompute.h
+index 6c84099..cbaa66f 100644
+--- a/src/isa/riscv64/instr/rvv/vcompute.h
++++ b/src/isa/riscv64/instr/rvv/vcompute.h
+@@ -69,6 +69,38 @@ def_EHelper(vdot4_init) { CUSTOM_VDOT(false, 2, true, 0); }
+ def_EHelper(vdot4h_acc) { CUSTOM_VDOT(true, 2, true, 8); }
+ #undef CUSTOM_VDOT
+ 
++def_EHelper(vdot_grouped) {
++  require_vector(true);
++  if (vstart->val != 0) longjmp_exception(EX_II);
++  const unsigned lmul = vtype->vlmul;
++  const unsigned eew = vtype->vsew;
++  const unsigned regs = 1u << (lmul & 3);
++  if ((lmul <= 3 && ((id_src1->reg | id_src2->reg | id_dest->reg) & (regs - 1))) ||
++      (!s->vm && id_dest->reg == 0)) longjmp_exception(EX_II);
++  const unsigned per_reg = eew == 1 ? 8 : 16;
++  if (VLEN != 128 || eew > 1 || lmul > 3 || vl->val > per_reg * regs) {
++    cpu.trapInfo.vdot_config_fault = true;
++    longjmp_exception(EX_II);
++  }
++  if (vl->val != 0) {
++    for (unsigned reg = 0; reg < regs; ++reg) {
++      const unsigned lhs = id_src1->reg + reg;
++      const unsigned rhs = id_src2->reg + reg;
++      const unsigned dest = id_dest->reg + reg;
++      uint32_t sums[4] = {0};
++      for (unsigned lane = 0; lane < per_reg; ++lane) {
++        const unsigned element = reg * per_reg + lane;
++        if (element >= vl->val || (!s->vm && !get_mask(0, element))) continue;
++        const int32_t a = eew == 0 ? (int8_t)vreg_b(lhs, lane) : (int16_t)vreg_s(lhs, lane);
++        const int32_t b = eew == 0 ? (int8_t)vreg_b(rhs, lane) : (int16_t)vreg_s(rhs, lane);
++        sums[lane / (per_reg / 4)] += (uint32_t)(a * b);
++      }
++      for (unsigned slot = 0; slot < 4; ++slot) vreg_i(dest, slot) = sums[slot];
++    }
++  }
++  vp_set_dirty();
++}
++
+ def_EHelper(vadd) {
+   ARITH(ADD, SIGNED)
+ }

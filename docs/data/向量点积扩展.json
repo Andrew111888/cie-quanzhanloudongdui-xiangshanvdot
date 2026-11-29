@@ -680,5 +680,949 @@
     "vector_add_log_sha256": "d4d88a574dc1f0b8e23a6d83004534be81f595539a7088539d6a54aad51d912c",
     "basic_vdot_log_sha256": "9126f0f244ac47d5dbb0efb091213e519a8c7e9f98881e9687816c20562809b6",
     "legacy_illegal_precedence_log_sha256": "1eeeb11ab0d1982e014e15d0ab587dd86f6b2d454be79e125fcb56186839d5db"
+  },
+  "packed_projection_extension": {
+    "software_sha256": {
+      "examples/w4a8_fast_check.c": "5d8dec0e9e1441c2e2479cfc75867b2e48e4d36a249b3348d4507c0ac332d348",
+      "workloads/start.S": "3c8cc301c699d2e2eb2a605353b5f91b3f2d9e03f723f7e2ef5d9ff1da2a7883",
+      "workloads/link.ld": "1c6dd14937e88ae5e5ea0fa95cd3b4abfe9b0c3121caa9c8b1605380cdfd5d8a",
+      "workloads/console.h": "d104a747b9592229154b5696854b7df63f45e647acfad39888573d8c31f7ed58"
+    },
+    "emu_sha256": "40d0043b00a46c906c3b85bc34afe487b95d013063370bd612a20d695c7a36a5",
+    "nemu_sha256": "bb5d1cc3ccd9d6ff5dec9111eba78b2c57aa65501b1e0fcb55ef2d1718a01aa7",
+    "reference_sha256": "be12e7c82e283ba62eb2fef4a4173d25756d5a419224486025b00fe3ed97d913",
+    "flash_sha256": "12b791f69e01db906377cac6d6b15c4cce7cd09c226515f181f7687186f786bd",
+    "result": {
+      "model": "MinimalConfig",
+      "case": "packed",
+      "core": "fa57873172",
+      "self_check": "W4A8_FAST_PASS cases=390 faults=6 failure=0",
+      "measurements": [],
+      "sha256": {
+        "test.bin": "b137f4f70197c0ea219422ab6fd515882fbe3aba7d9675d05e9cf46f160988a4",
+        "test.dis": "a848af6e6714c4f744070853cbfc4ca80d5a846a57faa72c94c0a5df905fbef5",
+        "nemu.log": "dea76f65bae964ef0a916c215613b7c57eee1f8e783bad7066d4e58b98609f71",
+        "rtl.log": "3983ded6dad02443f5ed219d11475fbea023d060b1cda2c94953fcd6207a18be"
+      }
+    },
+    "build_source": {
+      "XiangShan": "fa578731725519b82fe545eb846506a593e1d8a1",
+      "NEMU": "9f5120fb027225bccf0bfe2d9de2d9a830217a50"
+    },
+    "parent_comparison": {
+      "baseline": {
+        "mode": "original",
+        "parent_sha256": "e04feecc533343ea674b3163d5eda8a995f3e9b1349f1dab5b8deffbb9fd7549",
+        "mutation_sha256": "94981ddd9e86d3b16a04ab7280c73e9b63d3f5c7b64b6c48571f8c48c1746afa",
+        "harness_sha256": "79703134c3e237bf72ece2a8b48fe5bdfee932ce23ba0d87b014d377ce3a4645",
+        "results": [
+          {
+            "case": "original",
+            "fault": 0,
+            "marker": "VDOT_PARENT_PASS accepted=1072 killed=16 written=1056",
+            "exit_status": 0,
+            "log_sha256": "b35bc6a3d5855c8145e98d46c96531fd53b4c56002e75454c88d0e402f1da895"
+          },
+          {
+            "case": "disabled",
+            "fault": 0,
+            "marker": "VDOT_PARENT_PASS accepted=1072 killed=16 written=1056",
+            "exit_status": 0,
+            "log_sha256": "b35bc6a3d5855c8145e98d46c96531fd53b4c56002e75454c88d0e402f1da895"
+          },
+          {
+            "case": "activation-source",
+            "fault": 1,
+            "marker": "incorrect writeback data",
+            "exit_status": 1,
+            "log_sha256": "24467ba9f6c85a11729d168e17132a802d90ab93f29270b47ff4d30ac4d03c0c"
+          },
+          {
+            "case": "weight-source",
+            "fault": 2,
+            "marker": "incorrect writeback data",
+            "exit_status": 1,
+            "log_sha256": "24467ba9f6c85a11729d168e17132a802d90ab93f29270b47ff4d30ac4d03c0c"
+          },
+          {
+            "case": "accumulator-sign",
+            "fault": 3,
+            "marker": "incorrect writeback data",
+            "exit_status": 1,
+            "log_sha256": "6c5bc9ce8bff38d00e3f27b287a95c9139b65c0f3f6d6faa7b1ea4c5bcef721b"
+          },
+          {
+            "case": "vector-length",
+            "fault": 4,
+            "marker": "incorrect writeback control",
+            "exit_status": 1,
+            "log_sha256": "619523cb555c761f668378a8b14c7f876306c6c37f62494e6a26d9064826b8d5"
+          },
+          {
+            "case": "physical-destination",
+            "fault": 5,
+            "marker": "incorrect writeback identity",
+            "exit_status": 1,
+            "log_sha256": "ab03ea342434bf40a27703fbcac2d28e1c70531dad2e180f0e14fc452cd97d21"
+          },
+          {
+            "case": "write-enable",
+            "fault": 6,
+            "marker": "incorrect writeback control",
+            "exit_status": 1,
+            "log_sha256": "cf56ed48aae97334427eecff91571e5ebe17144df63e8ebb37d1b653e08331db"
+          },
+          {
+            "case": "missed-redirect",
+            "fault": 7,
+            "marker": "unexpected writeback valid",
+            "exit_status": 1,
+            "log_sha256": "e54da1042322cc2cc8b06bbbcb7e32ef419bd8fd7b21d9402a765d313c73e4f1"
+          },
+          {
+            "case": "self-redirect",
+            "fault": 8,
+            "marker": "unexpected writeback valid",
+            "exit_status": 1,
+            "log_sha256": "e54da1042322cc2cc8b06bbbcb7e32ef419bd8fd7b21d9402a765d313c73e4f1"
+          },
+          {
+            "case": "redirect-wrap",
+            "fault": 9,
+            "marker": "unexpected writeback valid",
+            "exit_status": 1,
+            "log_sha256": "3f11baa2be3ec33f611fb1bd365a72d30a97294e00e62ff12793e07e736a0efe"
+          },
+          {
+            "case": "drop-older-input",
+            "fault": 10,
+            "marker": "unexpected writeback valid",
+            "exit_status": 1,
+            "log_sha256": "3f11baa2be3ec33f611fb1bd365a72d30a97294e00e62ff12793e07e736a0efe"
+          },
+          {
+            "case": "operation-select",
+            "fault": 11,
+            "marker": "incorrect writeback control",
+            "exit_status": 1,
+            "log_sha256": "cf56ed48aae97334427eecff91571e5ebe17144df63e8ebb37d1b653e08331db"
+          }
+        ]
+      },
+      "optimized": {
+        "mode": "extended",
+        "parent_sha256": "e04feecc533343ea674b3163d5eda8a995f3e9b1349f1dab5b8deffbb9fd7549",
+        "mutation_sha256": "94981ddd9e86d3b16a04ab7280c73e9b63d3f5c7b64b6c48571f8c48c1746afa",
+        "harness_sha256": "79703134c3e237bf72ece2a8b48fe5bdfee932ce23ba0d87b014d377ce3a4645",
+        "results": [
+          {
+            "case": "original",
+            "fault": 0,
+            "marker": "VDOT_PARENT_PASS accepted=1072 killed=16 written=1056",
+            "exit_status": 0,
+            "log_sha256": "a26be4dbb5b4bfaf11b3482ff8bae2cae1e4a78c2aed5f8efbfedfbef3fa83c7"
+          },
+          {
+            "case": "disabled",
+            "fault": 0,
+            "marker": "VDOT_PARENT_PASS accepted=1072 killed=16 written=1056",
+            "exit_status": 0,
+            "log_sha256": "a26be4dbb5b4bfaf11b3482ff8bae2cae1e4a78c2aed5f8efbfedfbef3fa83c7"
+          },
+          {
+            "case": "activation-source",
+            "fault": 1,
+            "marker": "incorrect writeback data",
+            "exit_status": 1,
+            "log_sha256": "24467ba9f6c85a11729d168e17132a802d90ab93f29270b47ff4d30ac4d03c0c"
+          },
+          {
+            "case": "weight-source",
+            "fault": 2,
+            "marker": "incorrect writeback data",
+            "exit_status": 1,
+            "log_sha256": "24467ba9f6c85a11729d168e17132a802d90ab93f29270b47ff4d30ac4d03c0c"
+          },
+          {
+            "case": "accumulator-sign",
+            "fault": 3,
+            "marker": "incorrect writeback data",
+            "exit_status": 1,
+            "log_sha256": "3b3c86246b2ff5fdff29b78fb7ea62f27ef17a428795e70abe02efe6679db844"
+          },
+          {
+            "case": "vector-length",
+            "fault": 4,
+            "marker": "incorrect writeback control",
+            "exit_status": 1,
+            "log_sha256": "619523cb555c761f668378a8b14c7f876306c6c37f62494e6a26d9064826b8d5"
+          },
+          {
+            "case": "physical-destination",
+            "fault": 5,
+            "marker": "incorrect writeback identity",
+            "exit_status": 1,
+            "log_sha256": "ab03ea342434bf40a27703fbcac2d28e1c70531dad2e180f0e14fc452cd97d21"
+          },
+          {
+            "case": "write-enable",
+            "fault": 6,
+            "marker": "incorrect writeback control",
+            "exit_status": 1,
+            "log_sha256": "cf56ed48aae97334427eecff91571e5ebe17144df63e8ebb37d1b653e08331db"
+          },
+          {
+            "case": "missed-redirect",
+            "fault": 7,
+            "marker": "unexpected writeback valid",
+            "exit_status": 1,
+            "log_sha256": "e54da1042322cc2cc8b06bbbcb7e32ef419bd8fd7b21d9402a765d313c73e4f1"
+          },
+          {
+            "case": "self-redirect",
+            "fault": 8,
+            "marker": "unexpected writeback valid",
+            "exit_status": 1,
+            "log_sha256": "e54da1042322cc2cc8b06bbbcb7e32ef419bd8fd7b21d9402a765d313c73e4f1"
+          },
+          {
+            "case": "redirect-wrap",
+            "fault": 9,
+            "marker": "unexpected writeback valid",
+            "exit_status": 1,
+            "log_sha256": "3f11baa2be3ec33f611fb1bd365a72d30a97294e00e62ff12793e07e736a0efe"
+          },
+          {
+            "case": "drop-older-input",
+            "fault": 10,
+            "marker": "unexpected writeback valid",
+            "exit_status": 1,
+            "log_sha256": "3f11baa2be3ec33f611fb1bd365a72d30a97294e00e62ff12793e07e736a0efe"
+          },
+          {
+            "case": "operation-select",
+            "fault": 11,
+            "marker": "incorrect writeback control",
+            "exit_status": 1,
+            "log_sha256": "cf56ed48aae97334427eecff91571e5ebe17144df63e8ebb37d1b653e08331db"
+          }
+        ]
+      }
+    }
+  },
+  "grouped_extension": {
+    "software_sha256": {
+      "examples/vdot_grouped_check.c": "c7f9c0756b522314075e59deab881f2ea1bda3dd12f87a7583ef3c959c710dcb",
+      "workloads/console.h": "d104a747b9592229154b5696854b7df63f45e647acfad39888573d8c31f7ed58",
+      "workloads/link.ld": "1c6dd14937e88ae5e5ea0fa95cd3b4abfe9b0c3121caa9c8b1605380cdfd5d8a",
+      "workloads/start.S": "3c8cc301c699d2e2eb2a605353b5f91b3f2d9e03f723f7e2ef5d9ff1da2a7883"
+    },
+    "emu_sha256": "1bd0250ffc63792d7108c95699b9a489303f730e44e4a5d2a944a1b9a8b10882",
+    "nemu_sha256": "6584c84afd4fd68ff872b7330bdc47981e4b2a1943a2adc8b532f3eb3509d197",
+    "reference_sha256": "b393332db67dece2fdb5d337ddf467b608096ce6252b19c2f8301e24c68f6fbc",
+    "flash_sha256": "12b791f69e01db906377cac6d6b15c4cce7cd09c226515f181f7687186f786bd",
+    "results": [
+      {
+        "model": "MinimalConfig",
+        "case": "grouped-0",
+        "core": "8ed9f222f1",
+        "self_check": "VDOT_GROUPED_PASS cases=36 faults=5",
+        "measurements": [],
+        "sha256": {
+          "test.bin": "425122a26f40216384725e8420cd628aec1a008e01f736ca33459fffe1eb9616",
+          "test.dis": "206908ce2b066b400b9ed9401bfe7b02b0139161bee2b9bb3c749c7748649fa7",
+          "nemu.log": "ed6e4ba72f3607d1a5ca7109ef1a677ec616c2254eeba1679a34147ce89f1207",
+          "rtl.log": "1da5b9117c9a057d0fe4628fa3cf54e174ec6de1da006739a685a15cf07e5e58"
+        }
+      },
+      {
+        "model": "MinimalConfig",
+        "case": "grouped-1",
+        "core": "8ed9f222f1",
+        "self_check": "VDOT_GROUPED_PASS cases=36 faults=0",
+        "measurements": [],
+        "sha256": {
+          "test.bin": "93be304cbf9b43f008c0a0c92c54a1152d001b47ef83a24e0fb67e7914f7ee68",
+          "test.dis": "e01923eb7a2903c752f0fa263658179454512bb0658f41ab9e5274c9c5c42b1a",
+          "nemu.log": "002731a70df0c2b62b5ec8f72a173454921ba6ee380e6ccd912cb5466cd82e4e",
+          "rtl.log": "47ef33c198f5c1aace5c65bb7163397416cf2e925cc25ef07809870318611d60"
+        }
+      },
+      {
+        "model": "MinimalConfig",
+        "case": "grouped-2",
+        "core": "8ed9f222f1",
+        "self_check": "VDOT_GROUPED_PASS cases=36 faults=0",
+        "measurements": [],
+        "sha256": {
+          "test.bin": "4e77461ddc3383eec80bb115f3fabd6464013c2d1256a311a3936ccd1441827b",
+          "test.dis": "2af015d9df6943ed63fabfa5b85cc4c01d2bd3c43221e9f458db210d24d73492",
+          "nemu.log": "57dbe8a4bfbe79e5786470fbb2b7773c0aebfe9149f8ced440d3b90eae6d6abf",
+          "rtl.log": "0ea51d691105e81281e8c026a28c732735bdd4f9a8ea0ebd138567aad3ae4911"
+        }
+      },
+      {
+        "model": "MinimalConfig",
+        "case": "grouped-3",
+        "core": "8ed9f222f1",
+        "self_check": "VDOT_GROUPED_PASS cases=36 faults=0",
+        "measurements": [],
+        "sha256": {
+          "test.bin": "cd895f18f7c1a0f27d7dc53a4f0744b78c4c6277f0b8ada1ab62e0b7f027c526",
+          "test.dis": "672ea50cb9a16cf6ac416d90574fd103053d4facca27004e73baaba163d33944",
+          "nemu.log": "0d32fd83af109d837948a02716ee1c8c3b151f824851f2bed0b4caff92266a73",
+          "rtl.log": "8d3f57786bff5a1512ddbd725f3c5bd7f818a5953bb4bbf9739c3bee0864fee8"
+        }
+      },
+      {
+        "model": "MinimalConfig",
+        "case": "grouped-4",
+        "core": "8ed9f222f1",
+        "self_check": "VDOT_GROUPED_PASS cases=36 faults=0",
+        "measurements": [],
+        "sha256": {
+          "test.bin": "59393a57f3e06090f7faf6d3490746af2325a93248b90faadd7f5c6cc3e605ef",
+          "test.dis": "f4328da5f515b40c1e2968c0bc834f0bf9727e6ca12b1c156f99470b80977f4b",
+          "nemu.log": "c1aabdf3b87e7055a11eca40328a96d74c134a985659cdfc7f02012f9514fc83",
+          "rtl.log": "c2e8e95354277d73e26d6c5b33e04eed098c41100460b1dc39cff824de0d393a"
+        }
+      },
+      {
+        "model": "MinimalConfig",
+        "case": "grouped-5",
+        "core": "8ed9f222f1",
+        "self_check": "VDOT_GROUPED_PASS cases=36 faults=0",
+        "measurements": [],
+        "sha256": {
+          "test.bin": "16c9d1a802e84c2e0a785ff5702c2b645c75eafec3e0218ba44ccb7a7d8673ee",
+          "test.dis": "13374e0616efad5f96bfb4583a1f7fa0f07107bd5e647d71694972f7d93127ee",
+          "nemu.log": "ee879d357fa0780a9f06f401ba146af6121f0d66206c8f657345542323c85cf5",
+          "rtl.log": "a0f4a9327357c7179820ecbe208656bcb39ec0e15fd143ad2250abe9166e6622"
+        }
+      },
+      {
+        "model": "MinimalConfig",
+        "case": "grouped-6",
+        "core": "8ed9f222f1",
+        "self_check": "VDOT_GROUPED_PASS cases=36 faults=0",
+        "measurements": [],
+        "sha256": {
+          "test.bin": "eda24c594f67306c57860a1e9a024b360342d0e0d743091bb5d778108a5f9680",
+          "test.dis": "b3218240554d109384ab9499f6e1b3125e975c40dded17e0c383d456a20e04bc",
+          "nemu.log": "5d1960d8675683a239aa714be0c940a259c941b85163fee8e3c7ed92f111863e",
+          "rtl.log": "fbb6d99d5b7b5f8c4476368995f53398a5e4db1817d405842f484b9833b4b937"
+        }
+      },
+      {
+        "model": "MinimalConfig",
+        "case": "grouped-7",
+        "core": "8ed9f222f1",
+        "self_check": "VDOT_GROUPED_PASS cases=36 faults=0",
+        "measurements": [],
+        "sha256": {
+          "test.bin": "87c592b49a275635edacd6f30f959440ef0da71fb816bf5a54eda8e3b33bf7a2",
+          "test.dis": "27479cb043d05bed1c9df0039e5f200b99b5e0809e9d661bd783486385c3570d",
+          "nemu.log": "7b91fa9b67f149bc225dc3529a7c87e043ed0f87bc807a16533752061b5f6972",
+          "rtl.log": "8668cce3ae74903b4bebe8b945be06970ebb7a15b593ab43288e255e68336344"
+        }
+      }
+    ],
+    "build_source": {
+      "XiangShan": "8ed9f222f11abc2738f1aeb6b2ecff60ffc2fc1d",
+      "NEMU": "01770589948f7db75a43146fb5c7571952a09f2c"
+    },
+    "parent": {
+      "mode": "grouped",
+      "parent_sha256": "e04feecc533343ea674b3163d5eda8a995f3e9b1349f1dab5b8deffbb9fd7549",
+      "mutation_sha256": "94981ddd9e86d3b16a04ab7280c73e9b63d3f5c7b64b6c48571f8c48c1746afa",
+      "harness_sha256": "79703134c3e237bf72ece2a8b48fe5bdfee932ce23ba0d87b014d377ce3a4645",
+      "results": [
+        {
+          "case": "original",
+          "fault": 0,
+          "marker": "VDOT_PARENT_PASS accepted=1072 killed=16 written=1056",
+          "exit_status": 0,
+          "log_sha256": "2e986a93c6b9e8efc0276b07ffcca9eed48e56ca239f52c657170fcdcc225a99"
+        },
+        {
+          "case": "disabled",
+          "fault": 0,
+          "marker": "VDOT_PARENT_PASS accepted=1072 killed=16 written=1056",
+          "exit_status": 0,
+          "log_sha256": "2e986a93c6b9e8efc0276b07ffcca9eed48e56ca239f52c657170fcdcc225a99"
+        },
+        {
+          "case": "activation-source",
+          "fault": 1,
+          "marker": "incorrect writeback data",
+          "exit_status": 1,
+          "log_sha256": "24467ba9f6c85a11729d168e17132a802d90ab93f29270b47ff4d30ac4d03c0c"
+        },
+        {
+          "case": "weight-source",
+          "fault": 2,
+          "marker": "incorrect writeback data",
+          "exit_status": 1,
+          "log_sha256": "24467ba9f6c85a11729d168e17132a802d90ab93f29270b47ff4d30ac4d03c0c"
+        },
+        {
+          "case": "accumulator-sign",
+          "fault": 3,
+          "marker": "incorrect writeback data",
+          "exit_status": 1,
+          "log_sha256": "3b3c86246b2ff5fdff29b78fb7ea62f27ef17a428795e70abe02efe6679db844"
+        },
+        {
+          "case": "vector-length",
+          "fault": 4,
+          "marker": "incorrect writeback control",
+          "exit_status": 1,
+          "log_sha256": "619523cb555c761f668378a8b14c7f876306c6c37f62494e6a26d9064826b8d5"
+        },
+        {
+          "case": "physical-destination",
+          "fault": 5,
+          "marker": "incorrect writeback identity",
+          "exit_status": 1,
+          "log_sha256": "ab03ea342434bf40a27703fbcac2d28e1c70531dad2e180f0e14fc452cd97d21"
+        },
+        {
+          "case": "write-enable",
+          "fault": 6,
+          "marker": "incorrect writeback control",
+          "exit_status": 1,
+          "log_sha256": "cf56ed48aae97334427eecff91571e5ebe17144df63e8ebb37d1b653e08331db"
+        },
+        {
+          "case": "missed-redirect",
+          "fault": 7,
+          "marker": "unexpected writeback valid",
+          "exit_status": 1,
+          "log_sha256": "e54da1042322cc2cc8b06bbbcb7e32ef419bd8fd7b21d9402a765d313c73e4f1"
+        },
+        {
+          "case": "self-redirect",
+          "fault": 8,
+          "marker": "unexpected writeback valid",
+          "exit_status": 1,
+          "log_sha256": "e54da1042322cc2cc8b06bbbcb7e32ef419bd8fd7b21d9402a765d313c73e4f1"
+        },
+        {
+          "case": "redirect-wrap",
+          "fault": 9,
+          "marker": "unexpected writeback valid",
+          "exit_status": 1,
+          "log_sha256": "3f11baa2be3ec33f611fb1bd365a72d30a97294e00e62ff12793e07e736a0efe"
+        },
+        {
+          "case": "drop-older-input",
+          "fault": 10,
+          "marker": "unexpected writeback valid",
+          "exit_status": 1,
+          "log_sha256": "3f11baa2be3ec33f611fb1bd365a72d30a97294e00e62ff12793e07e736a0efe"
+        },
+        {
+          "case": "operation-select",
+          "fault": 11,
+          "marker": "incorrect writeback control",
+          "exit_status": 1,
+          "log_sha256": "cf56ed48aae97334427eecff91571e5ebe17144df63e8ebb37d1b653e08331db"
+        }
+      ]
+    },
+    "mapping": {
+      "top": "VIMacU",
+      "library_sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+      "clock_period_ns": 4.0,
+      "before_area_um2": 83559.378,
+      "grouped_area_um2": 86342.004,
+      "before_setup_slack_ns": 2.353147,
+      "grouped_setup_slack_ns": 2.363052,
+      "added_ports": {
+        "io_in_bits_ctrl_vpu_vm": [
+          "input",
+          1
+        ],
+        "io_in_bits_data_src_3": [
+          "input",
+          128
+        ],
+        "io_in_bits_data_src_4": [
+          "input",
+          8
+        ]
+      },
+      "sources": {
+        "VIMacU.sv": "016612626d68a4e204d3e767d8b4fe3a61b20e4336b53cf4e92473a59788d53b",
+        "VIMac64b.sv": "0e963fc675d5988fc469d908a4cbe7756381cfdaedcbccc2563cea25db0700cf"
+      }
+    },
+    "regression": {
+      "source_sha256": {
+        "examples/rvv_multiply.c": "7275382a35fc34da8a58943aaa0f63b6fc76bf43ffa06adc4ab1c60e21316efc",
+        "examples/vdot_basic.c": "6273242273021d86b9c3203d82b12d60b62f35886c8f086187ccfcb1f0233a00",
+        "examples/vdot_int4.c": "64d76a981219c62cee68274dc266fea80568a5929efc7213c3ede8908b65b0d0",
+        "examples/vdot_wakeup_mask.c": "b5c82371fef883c683703bd921706f26a5942896bb5e725ae5ae80dd734780f6",
+        "scripts/acc_benchmark_common.py": "06623996053b59c63984c7f79609821319ca096494d262d0b3c29278f449863d",
+        "scripts/run_vdot_followup.py": "44bf6cc83f9982574d3287cc84a12b6f2eaf5b1126180f7269d4fe6fca30882c",
+        "scripts/run_vdot_peer.py": "ef44939078ae948025c95dbd4094d955b3c204c517f56a06493afef1406a364b",
+        "scripts/run_vector_dot.py": "7a720c9556a1a3144764a175ce3676d7d6d45d33dcf33225c031ba513ccd3a97",
+        "workloads/console.h": "d104a747b9592229154b5696854b7df63f45e647acfad39888573d8c31f7ed58",
+        "workloads/link.ld": "1c6dd14937e88ae5e5ea0fa95cd3b4abfe9b0c3121caa9c8b1605380cdfd5d8a",
+        "workloads/start.S": "3c8cc301c699d2e2eb2a605353b5f91b3f2d9e03f723f7e2ef5d9ff1da2a7883"
+      },
+      "results": [
+        {
+          "model": "MinimalConfig",
+          "case": "rvv_multiply",
+          "core": "8ed9f222f1",
+          "self_check": "VDOT2_RVV_PASS,72,2682843437",
+          "measurements": [],
+          "sha256": {
+            "test.bin": "664387047120cb3798847c0da420ad230594e97e6e4d52618cbeff3eaa2f664d",
+            "test.dis": "9d07cfb4d85d79f62f49a4929f33cb7e504480d9c1aeb7933e6264bb9468409a",
+            "nemu.log": "9c994b68cb1a4988a5cbbb69bc0f77e0fa072a5b287408bfd71e53f7cf02f3d9",
+            "rtl.log": "123d094d59f3d0cf9b7d71a9e2c3ab5c2adf60666a8c91f2443a72ae85e46182"
+          }
+        },
+        {
+          "model": "MinimalConfig",
+          "case": "vdot_basic",
+          "core": "8ed9f222f1",
+          "self_check": "VDOT_BASIC_PASS directed_cases=6",
+          "measurements": [],
+          "sha256": {
+            "test.bin": "3de205460e1e9671f9bf24739f998d0fcbebba3d9d49b08f6eacd3b365dcf94c",
+            "test.dis": "85adbdc08cea9438a85413d917ab5a42ab2e0d4ec6da693cc7355db70bb6ee09",
+            "nemu.log": "1ef4ed31af1f80bcb6c501ebec3558c7732f1fb6e541ab291c8166cabf08ecff",
+            "rtl.log": "9e14a251492174de83d2e7b3b71ac242c6ab9789ef757e634e26ebaca95627f0"
+          }
+        },
+        {
+          "model": "MinimalConfig",
+          "case": "vdot_int4",
+          "core": "8ed9f222f1",
+          "self_check": "VDOT4_PASS cases=5 faults=8 signature=2272074609 failures=0",
+          "measurements": [],
+          "sha256": {
+            "test.bin": "7e167d063b8a0563343b8ae29acf85d2d65697f5dd925d8d4c90be10be242991",
+            "test.dis": "da686d0a78688c928a52d83033d2943a1aa03e5ee3cb23bab5c24b41c2a2eff5",
+            "nemu.log": "0ccc0cbf82525fef7d7b0c6efa96152e040ee19b50d63ee0ccb6ee17392f1d19",
+            "rtl.log": "26e0653cea2ed7b2b4924bb24c44aee7e57819ee74b59eb92bb05a472427ebdf"
+          }
+        },
+        {
+          "model": "MinimalConfig",
+          "case": "vdot_wakeup_mask",
+          "core": "8ed9f222f1",
+          "self_check": "VF_MASK_PASS",
+          "measurements": [],
+          "sha256": {
+            "test.bin": "84e1e6b1470127206db52c55b6b7bc76d7d36df1fc1873879204d861c7ac5852",
+            "test.dis": "a5584cc4fcc59c8166de15f6a5ec162a9684aed5235187eade6512cbaeb2c363",
+            "nemu.log": "e6e4d214efb1c3bc8186a24d570241d6ee4b99badbdb65e9d7add6c9420de5b4",
+            "rtl.log": "8fd049d590a8afba3d7d4b61836165970506ea188b728aaa3b1776d484698f03"
+          }
+        }
+      ],
+      "packed_steps": {
+        "model": "MinimalConfig",
+        "case": "packed",
+        "core": "8ed9f222f1",
+        "self_check": "W4A8_FAST_PASS cases=390 faults=6 failure=0",
+        "measurements": [],
+        "sha256": {
+          "test.bin": "b137f4f70197c0ea219422ab6fd515882fbe3aba7d9675d05e9cf46f160988a4",
+          "test.dis": "bdfd191d460848810e762632ae438ddd72bdb0384d35a28d4534988cc59bacc5",
+          "nemu.log": "df5b5b4a1b46db8f866db0b4561f474f58252e32a1e2d0c6837ebfda2068793f",
+          "rtl.log": "12613a8c741306fd6d084d2134564394457a5cc54791c8224198bb3758d44691"
+        }
+      }
+    }
+  },
+  "full_group_extension": {
+    "build_source": {
+      "XiangShan": "fdf499ab659bba7f7e4ed1f430b07f1e55f8dc45",
+      "NEMU": "af4f43f4a0dc6bd9aadb96d971200792a30b427a",
+      "YunSuan": "90b3d4e98dcbea01e9f21ad4e8c7e03b46697dd5"
+    },
+    "difftest": {
+      "software_sha256": {
+        "examples/w4a8_full_group_check.c": "49b76babf7eef9200f3d568ec6346236e95da6e490f16ca88bfc582f046e6c7a",
+        "workloads/console.h": "d104a747b9592229154b5696854b7df63f45e647acfad39888573d8c31f7ed58",
+        "workloads/link.ld": "1c6dd14937e88ae5e5ea0fa95cd3b4abfe9b0c3121caa9c8b1605380cdfd5d8a",
+        "workloads/start.S": "3c8cc301c699d2e2eb2a605353b5f91b3f2d9e03f723f7e2ef5d9ff1da2a7883"
+      },
+      "emu_sha256": "934654b1b816bd67897540db39de32c3ea7667da849acf82ffd6ef41f2651ceb",
+      "nemu_sha256": "df6d94037887a3c814ef650efabca7d6b4050c0b7a0b0a3af9bc8c3b7115dce5",
+      "reference_sha256": "d0bfec3606876112d8e582ac02df6b34c89359abefafca69a82b7da7ec3321a6",
+      "flash_sha256": "12b791f69e01db906377cac6d6b15c4cce7cd09c226515f181f7687186f786bd",
+      "results": [
+        {
+          "model": "MinimalConfig",
+          "case": "full-group",
+          "core": "fdf499ab65",
+          "self_check": "W4A8_GROUP_PASS cases=408 faults=6 failure=0",
+          "measurements": [],
+          "sha256": {
+            "test.bin": "8f8d9ee7420e98da7f6595ce584cc0a35f83ad850628d93692f964cbbc5efeca",
+            "test.dis": "8cf1b4b5bafe713dcb373aff85fc561fa5df99d3e8c1f090c013bef5af42ac99",
+            "nemu.log": "b29c08ede91e242fe3ab7d9fffc40c4e06c84cfc6af2f571efa179f4d33dc200",
+            "rtl.log": "dbe50467e3ef595b896614b01ee626eefe6ca3c82007923bba5150bbd2817d7e"
+          }
+        }
+      ]
+    },
+    "compatibility": {
+      "grouped": [
+        {
+          "model": "MinimalConfig",
+          "case": "grouped-0",
+          "core": "fdf499ab65",
+          "self_check": "VDOT_GROUPED_PASS cases=36 faults=5",
+          "measurements": [],
+          "sha256": {
+            "test.bin": "425122a26f40216384725e8420cd628aec1a008e01f736ca33459fffe1eb9616",
+            "test.dis": "f41f7182d2586f5eae390e337cc2ef8ec1dd6b5269de3b8cc777f348bf97ef9a",
+            "nemu.log": "37cc6a42eec41227f32dd7075dd499273b3c9815b8463c614abef2bf03da1bbc",
+            "rtl.log": "1458a5554b2bfade0410643c00524cb64aafecedddcf398c4fdfbc69478398d7"
+          }
+        },
+        {
+          "model": "MinimalConfig",
+          "case": "grouped-1",
+          "core": "fdf499ab65",
+          "self_check": "VDOT_GROUPED_PASS cases=36 faults=0",
+          "measurements": [],
+          "sha256": {
+            "test.bin": "93be304cbf9b43f008c0a0c92c54a1152d001b47ef83a24e0fb67e7914f7ee68",
+            "test.dis": "9c9cead1fb878ed2645661042ea993ec786af5abe8bdc45715b95ac06f46edc6",
+            "nemu.log": "efe1d698240543d380dd4cf7455d16d4d145e8d2500ea6ea122e94a40b3297a1",
+            "rtl.log": "6fcf91e9aaf323832e860cd53f0161afd430fce2b657f1125b18b4d65e35dc78"
+          }
+        },
+        {
+          "model": "MinimalConfig",
+          "case": "grouped-2",
+          "core": "fdf499ab65",
+          "self_check": "VDOT_GROUPED_PASS cases=36 faults=0",
+          "measurements": [],
+          "sha256": {
+            "test.bin": "4e77461ddc3383eec80bb115f3fabd6464013c2d1256a311a3936ccd1441827b",
+            "test.dis": "a040ff25afc7b0a6be5e162a8473ba4c83f57c40821d632c0e905e135624dbb1",
+            "nemu.log": "5c02adf5c94a70a3313bad8be6cf3ee344361cdfbdecdf3bc20232e55da45693",
+            "rtl.log": "a3c72933863a75e491a5f426b990b89e7b0dc420a34bf439f70c3cd3e1b3b158"
+          }
+        },
+        {
+          "model": "MinimalConfig",
+          "case": "grouped-3",
+          "core": "fdf499ab65",
+          "self_check": "VDOT_GROUPED_PASS cases=36 faults=0",
+          "measurements": [],
+          "sha256": {
+            "test.bin": "cd895f18f7c1a0f27d7dc53a4f0744b78c4c6277f0b8ada1ab62e0b7f027c526",
+            "test.dis": "ba5fcee754b843377872371cf1af2e356f3db4cb13aa8185495790ccd48b90fc",
+            "nemu.log": "0950da469382aeb636ad19437c6d969491e80944a9d70efee1b53078a00e3c42",
+            "rtl.log": "5a9c1a67a3fcc0b1283e96ce90ca3143b38047cc04dad8338f5c80371bb63db3"
+          }
+        },
+        {
+          "model": "MinimalConfig",
+          "case": "grouped-4",
+          "core": "fdf499ab65",
+          "self_check": "VDOT_GROUPED_PASS cases=36 faults=0",
+          "measurements": [],
+          "sha256": {
+            "test.bin": "59393a57f3e06090f7faf6d3490746af2325a93248b90faadd7f5c6cc3e605ef",
+            "test.dis": "d865612764d84e08de258c67c7610ac3a271eb5d9d44eb1d433498c9c65fa576",
+            "nemu.log": "e1b489eeb4ddde099ce08e72e002c94eb298595a08a5db91d47e9686043e7704",
+            "rtl.log": "6a721f3e98fc83dfff5f65f3f3791613d36a032e9a159a2ff837f5c34fa1e33f"
+          }
+        },
+        {
+          "model": "MinimalConfig",
+          "case": "grouped-5",
+          "core": "fdf499ab65",
+          "self_check": "VDOT_GROUPED_PASS cases=36 faults=0",
+          "measurements": [],
+          "sha256": {
+            "test.bin": "16c9d1a802e84c2e0a785ff5702c2b645c75eafec3e0218ba44ccb7a7d8673ee",
+            "test.dis": "829b7aac7e314185b8e458369d9279c0b0639c55b08e9440b16abb7dec08ec22",
+            "nemu.log": "bd9a1c6f226a4958584bb34946745926e224a3c6683e190f30ad9e117059939d",
+            "rtl.log": "b225f8c2bad2a51e26f989e8068755d58816af3ec30d05b19a7a0d5abd7da2ec"
+          }
+        },
+        {
+          "model": "MinimalConfig",
+          "case": "grouped-6",
+          "core": "fdf499ab65",
+          "self_check": "VDOT_GROUPED_PASS cases=36 faults=0",
+          "measurements": [],
+          "sha256": {
+            "test.bin": "eda24c594f67306c57860a1e9a024b360342d0e0d743091bb5d778108a5f9680",
+            "test.dis": "fe2979ad2f7ba551cb2bc9e888eb72228dd3c72b3560495e398b3ee85d243fdf",
+            "nemu.log": "231f3d1120139121bc445f423afe1473a7bd9fc0aa3352b396ed5b78704068c2",
+            "rtl.log": "412ee2e57da1f04f76e428acdc2cb32a7043d10a452264294c4a7ee95d73ab8b"
+          }
+        },
+        {
+          "model": "MinimalConfig",
+          "case": "grouped-7",
+          "core": "fdf499ab65",
+          "self_check": "VDOT_GROUPED_PASS cases=36 faults=0",
+          "measurements": [],
+          "sha256": {
+            "test.bin": "87c592b49a275635edacd6f30f959440ef0da71fb816bf5a54eda8e3b33bf7a2",
+            "test.dis": "3d3cc4360f735d6c28ac1fa6e33a1d15c3cf9e654c2f2f1ae60652cbbbcd1c04",
+            "nemu.log": "99da6d40442f044b900fb0be3a4953ac75443ca76f8e35c793fe92a7f4c41ff6",
+            "rtl.log": "fd4723dd11530d81550c64674ecc84dbbc9d5e083044e36e32e26b65357c7e31"
+          }
+        }
+      ],
+      "rvv_and_fixed": [
+        {
+          "model": "MinimalConfig",
+          "case": "rvv_multiply",
+          "core": "fdf499ab65",
+          "self_check": "VDOT2_RVV_PASS,72,2682843437",
+          "measurements": [],
+          "sha256": {
+            "test.bin": "664387047120cb3798847c0da420ad230594e97e6e4d52618cbeff3eaa2f664d",
+            "test.dis": "ccae903f9c5524a883352740eaef52293c474fb51f727202d8c0b929a157bcc8",
+            "nemu.log": "b6c13a7fbefb1f6f06184c8109518d2de6f1d30e651f47495178d97b7f96c8b3",
+            "rtl.log": "e814752b499994a6bb9a36ffa77cd91909eb07fbeb4ba075757fcb5354641225"
+          }
+        },
+        {
+          "model": "MinimalConfig",
+          "case": "vdot_basic",
+          "core": "fdf499ab65",
+          "self_check": "VDOT_BASIC_PASS directed_cases=6",
+          "measurements": [],
+          "sha256": {
+            "test.bin": "3de205460e1e9671f9bf24739f998d0fcbebba3d9d49b08f6eacd3b365dcf94c",
+            "test.dis": "f4d380554e84cfe344625e0c9cdbafc367486e491036102025fc710e6b086b77",
+            "nemu.log": "c978bf242d999b2189c2f289801cc9f25d4fd6e69f702b3c38ad6641aa837a2d",
+            "rtl.log": "e900b412ee075fbb84500ef7a88da6b00d95f291b36aabaca5d2f474df0621d0"
+          }
+        },
+        {
+          "model": "MinimalConfig",
+          "case": "vdot_int4",
+          "core": "fdf499ab65",
+          "self_check": "VDOT4_PASS cases=5 faults=8 signature=2272074609 failures=0",
+          "measurements": [],
+          "sha256": {
+            "test.bin": "7e167d063b8a0563343b8ae29acf85d2d65697f5dd925d8d4c90be10be242991",
+            "test.dis": "0dcba89ebcef8a5dbf093b9edb7a26e1e5123e4dc972778e8c02149ba8f34da3",
+            "nemu.log": "6cf457873721aee55d5df6751793d11042f17315007d35742f13b7805df73b4d",
+            "rtl.log": "9af6f1e97ccde242da54c47a24f71bad2553f5ed8f8921965e5bf70219c05124"
+          }
+        },
+        {
+          "model": "MinimalConfig",
+          "case": "vdot_wakeup_mask",
+          "core": "fdf499ab65",
+          "self_check": "VF_MASK_PASS",
+          "measurements": [],
+          "sha256": {
+            "test.bin": "84e1e6b1470127206db52c55b6b7bc76d7d36df1fc1873879204d861c7ac5852",
+            "test.dis": "8dd2cd5f8d1b16435863ddb7bce957b8d6e0e15b85bce9cc7d558ff2a3998ff2",
+            "nemu.log": "231b305e0ff538d2d3a5946e1ea784955e4186bc0e646ff28462078498903b86",
+            "rtl.log": "70658f07fcd483f280259cf088ee0b1f0ec90818fc999bf9ddfe1e4d31704e1b"
+          }
+        }
+      ],
+      "grouped_software_sha256": {
+        "examples/vdot_grouped_check.c": "c7f9c0756b522314075e59deab881f2ea1bda3dd12f87a7583ef3c959c710dcb",
+        "workloads/console.h": "d104a747b9592229154b5696854b7df63f45e647acfad39888573d8c31f7ed58",
+        "workloads/link.ld": "1c6dd14937e88ae5e5ea0fa95cd3b4abfe9b0c3121caa9c8b1605380cdfd5d8a",
+        "workloads/start.S": "3c8cc301c699d2e2eb2a605353b5f91b3f2d9e03f723f7e2ef5d9ff1da2a7883"
+      },
+      "regression_source_sha256": {
+        "examples/rvv_multiply.c": "7275382a35fc34da8a58943aaa0f63b6fc76bf43ffa06adc4ab1c60e21316efc",
+        "examples/vdot_basic.c": "6273242273021d86b9c3203d82b12d60b62f35886c8f086187ccfcb1f0233a00",
+        "examples/vdot_int4.c": "64d76a981219c62cee68274dc266fea80568a5929efc7213c3ede8908b65b0d0",
+        "examples/vdot_wakeup_mask.c": "b5c82371fef883c683703bd921706f26a5942896bb5e725ae5ae80dd734780f6",
+        "scripts/acc_benchmark_common.py": "06623996053b59c63984c7f79609821319ca096494d262d0b3c29278f449863d",
+        "scripts/run_vdot_followup.py": "44bf6cc83f9982574d3287cc84a12b6f2eaf5b1126180f7269d4fe6fca30882c",
+        "scripts/run_vdot_peer.py": "ef44939078ae948025c95dbd4094d955b3c204c517f56a06493afef1406a364b",
+        "scripts/run_vector_dot.py": "7a720c9556a1a3144764a175ce3676d7d6d45d33dcf33225c031ba513ccd3a97",
+        "workloads/console.h": "d104a747b9592229154b5696854b7df63f45e647acfad39888573d8c31f7ed58",
+        "workloads/link.ld": "1c6dd14937e88ae5e5ea0fa95cd3b4abfe9b0c3121caa9c8b1605380cdfd5d8a",
+        "workloads/start.S": "3c8cc301c699d2e2eb2a605353b5f91b3f2d9e03f723f7e2ef5d9ff1da2a7883"
+      }
+    },
+    "parent": {
+      "mode": "full-group",
+      "parent_sha256": "e04feecc533343ea674b3163d5eda8a995f3e9b1349f1dab5b8deffbb9fd7549",
+      "mutation_sha256": "94981ddd9e86d3b16a04ab7280c73e9b63d3f5c7b64b6c48571f8c48c1746afa",
+      "harness_sha256": "79703134c3e237bf72ece2a8b48fe5bdfee932ce23ba0d87b014d377ce3a4645",
+      "results": [
+        {
+          "case": "original",
+          "fault": 0,
+          "marker": "VDOT_PARENT_PASS accepted=1072 killed=16 written=1056",
+          "exit_status": 0,
+          "log_sha256": "c0fc450fd4484712ee98bfcfe11619a137eb3c765a53fb9948b83540abe248c5"
+        },
+        {
+          "case": "disabled",
+          "fault": 0,
+          "marker": "VDOT_PARENT_PASS accepted=1072 killed=16 written=1056",
+          "exit_status": 0,
+          "log_sha256": "c0fc450fd4484712ee98bfcfe11619a137eb3c765a53fb9948b83540abe248c5"
+        },
+        {
+          "case": "activation-source",
+          "fault": 1,
+          "marker": "incorrect writeback data",
+          "exit_status": 1,
+          "log_sha256": "24467ba9f6c85a11729d168e17132a802d90ab93f29270b47ff4d30ac4d03c0c"
+        },
+        {
+          "case": "weight-source",
+          "fault": 2,
+          "marker": "incorrect writeback data",
+          "exit_status": 1,
+          "log_sha256": "24467ba9f6c85a11729d168e17132a802d90ab93f29270b47ff4d30ac4d03c0c"
+        },
+        {
+          "case": "accumulator-sign",
+          "fault": 3,
+          "marker": "incorrect writeback data",
+          "exit_status": 1,
+          "log_sha256": "3b3c86246b2ff5fdff29b78fb7ea62f27ef17a428795e70abe02efe6679db844"
+        },
+        {
+          "case": "vector-length",
+          "fault": 4,
+          "marker": "incorrect writeback control",
+          "exit_status": 1,
+          "log_sha256": "619523cb555c761f668378a8b14c7f876306c6c37f62494e6a26d9064826b8d5"
+        },
+        {
+          "case": "physical-destination",
+          "fault": 5,
+          "marker": "incorrect writeback identity",
+          "exit_status": 1,
+          "log_sha256": "ab03ea342434bf40a27703fbcac2d28e1c70531dad2e180f0e14fc452cd97d21"
+        },
+        {
+          "case": "write-enable",
+          "fault": 6,
+          "marker": "incorrect writeback control",
+          "exit_status": 1,
+          "log_sha256": "cf56ed48aae97334427eecff91571e5ebe17144df63e8ebb37d1b653e08331db"
+        },
+        {
+          "case": "missed-redirect",
+          "fault": 7,
+          "marker": "unexpected writeback valid",
+          "exit_status": 1,
+          "log_sha256": "e54da1042322cc2cc8b06bbbcb7e32ef419bd8fd7b21d9402a765d313c73e4f1"
+        },
+        {
+          "case": "self-redirect",
+          "fault": 8,
+          "marker": "unexpected writeback valid",
+          "exit_status": 1,
+          "log_sha256": "e54da1042322cc2cc8b06bbbcb7e32ef419bd8fd7b21d9402a765d313c73e4f1"
+        },
+        {
+          "case": "redirect-wrap",
+          "fault": 9,
+          "marker": "unexpected writeback valid",
+          "exit_status": 1,
+          "log_sha256": "3f11baa2be3ec33f611fb1bd365a72d30a97294e00e62ff12793e07e736a0efe"
+        },
+        {
+          "case": "drop-older-input",
+          "fault": 10,
+          "marker": "unexpected writeback valid",
+          "exit_status": 1,
+          "log_sha256": "3f11baa2be3ec33f611fb1bd365a72d30a97294e00e62ff12793e07e736a0efe"
+        },
+        {
+          "case": "operation-select",
+          "fault": 11,
+          "marker": "incorrect writeback control",
+          "exit_status": 1,
+          "log_sha256": "cf56ed48aae97334427eecff91571e5ebe17144df63e8ebb37d1b653e08331db"
+        }
+      ]
+    },
+    "fu_mapping": {
+      "setup": {
+        "top": "VIMacU",
+        "library_sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+        "tools_sha256": {
+          "yosys": "30aa795bec7533dac08bad56309edb6ac70dd33f017c28082d3c1dae1012112f",
+          "yosys-abc": "21869d0f63b6a2962ad7e54044e7a694f6cc392db6443ad7bf70cdb8ad6ca16a",
+          "sta": "7b9994f6e26be12db7285c4fdfb0a8e3dbac0a65de328dd1b448005cc9b0edd8"
+        },
+        "clock_period_ns": 4.0,
+        "input_output_delay_ns": 0.1,
+        "input_transition_ns": 0.05,
+        "clock_uncertainty_ns": 0.02,
+        "output_load_fF": 5.0,
+        "abc_target_ps": 1000,
+        "abc_drive": "BUF_X2"
+      },
+      "port_count": 69,
+      "grouped": {
+        "area_um2": 86342.004,
+        "setup_slack_ns": 2.363052,
+        "cells": 67881,
+        "generated_rtl_sha256": {
+          "VIMacU.sv": "016612626d68a4e204d3e767d8b4fe3a61b20e4336b53cf4e92473a59788d53b",
+          "Mgu.sv": "cd54eeeed6220215c40493877ebe52efc04c3f9785f702cf646aa8789fdbf10c",
+          "ByteMaskTailGen.sv": "effbf95047e8c37d4f1533e5920e5f518574015e5c2c9df9186be5116209a506",
+          "MaskExtractor.sv": "8085f1d0ce0e90fd783e62e4663dbcd84ce2b8d28ab1628d5f18927b4c5e7adf",
+          "UIntToContLow0s.sv": "fc473dde42be7e2c0d114d7727c54e7414b753eca85f70de0ccf5de864f42e97",
+          "UIntToContLow1s.sv": "1196c703297a97a4a1888870be786b96439b7221d0fe7ab8a015169ab7e0bb49",
+          "VIMac64b.sv": "0e963fc675d5988fc469d908a4cbe7756381cfdaedcbccc2563cea25db0700cf",
+          "VIMacSrcTypeModule.sv": "a01995c786140816124f63cecdc4cc39202ea95141547182c65c6d63285ee268",
+          "VdotProductReduction.sv": "bc23b8fe3edd9ea376abd0dda1eaa896240526bd288edcde0d56697c51236104",
+          "VecDataSplitModule.sv": "f757b9ef5de4a94c2f4f7798d59487540674fb156a163af32db91a909a0247a6"
+        }
+      },
+      "full-group": {
+        "area_um2": 88271.568,
+        "setup_slack_ns": 2.31077,
+        "cells": 69688,
+        "generated_rtl_sha256": {
+          "VIMacU.sv": "9130693c4869aaf3044f497dabb66dbc02e8d3c17bbbd7496a5bfb27d66181d6",
+          "Mgu.sv": "cd54eeeed6220215c40493877ebe52efc04c3f9785f702cf646aa8789fdbf10c",
+          "ByteMaskTailGen.sv": "effbf95047e8c37d4f1533e5920e5f518574015e5c2c9df9186be5116209a506",
+          "MaskExtractor.sv": "8085f1d0ce0e90fd783e62e4663dbcd84ce2b8d28ab1628d5f18927b4c5e7adf",
+          "UIntToContLow0s.sv": "fc473dde42be7e2c0d114d7727c54e7414b753eca85f70de0ccf5de864f42e97",
+          "UIntToContLow1s.sv": "1196c703297a97a4a1888870be786b96439b7221d0fe7ab8a015169ab7e0bb49",
+          "VIMac64b.sv": "7761c7c2b00fe81d7256b1858e2cb2e940509f9937c12ba3edd9c75bcd5c7b70",
+          "VIMacSrcTypeModule.sv": "a01995c786140816124f63cecdc4cc39202ea95141547182c65c6d63285ee268",
+          "VdotProductReduction.sv": "bc23b8fe3edd9ea376abd0dda1eaa896240526bd288edcde0d56697c51236104",
+          "VecDataSplitModule.sv": "f757b9ef5de4a94c2f4f7798d59487540674fb156a163af32db91a909a0247a6"
+        }
+      }
+    },
+    "waveform": {
+      "file": "docs/figures/vdot4-full-group-gtkwave.png",
+      "sha256": "f2bde6a00639d9f325936dc1e7788ccb723d2ba11ce021fd5a6187f8e41c6cfb",
+      "wave_sha256": "dd913c074dd3a13dd10e19f32d440f48f3d5571e89c2a7b620ac2e5576fc6f76",
+      "input_time_ns": 34585,
+      "output_time_ns": 34605,
+      "term_pair": 2048,
+      "lane_sums": [
+        16384,
+        16384
+      ],
+      "result": 32768,
+      "display_clock_ns": 10,
+      "latency_cycles": 2,
+      "probe_sha256": "31ffd620b04b86a6504158457cc335e8d4df82bb53844aa08ccb56af40af6ead",
+      "log_sha256": "d43570746098746790b2cee618c1ac63d8bc3e9951bb3f194ae685405aa4fb3e",
+      "model_sha256": "ab7116cddc6846ecaca535ab7f447a2d554d4c71e793c043471d8aef5cb773d4"
+    }
   }
 }

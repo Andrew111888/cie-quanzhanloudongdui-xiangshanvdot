@@ -1,0 +1,164 @@
+diff --git a/src/main/scala/xiangshan/backend/decode/DecodeUnit.scala b/src/main/scala/xiangshan/backend/decode/DecodeUnit.scala
+index 553319d..55608bc 100644
+--- a/src/main/scala/xiangshan/backend/decode/DecodeUnit.scala
++++ b/src/main/scala/xiangshan/backend/decode/DecodeUnit.scala
+@@ -851,14 +851,16 @@ class DecodeUnit(implicit p: Parameters) extends XSModule with DecodeUnitConstan
+   // fnmsub- b1001011
+   // fnmadd- b1001111
+   private val isFMA = inst.OPCODE === BitPat("b100??11")
++  private val isInt4FullGroup = xiangshan.backend.fu.vector.VdotEncoding.int4FullGroupInstruction === inst.ALL
+   private val isVppu = FuType.isVppu(decodedInst.fuType)
+   private val isVecOPF = FuType.isVecOPF(decodedInst.fuType)
+ 
+   // read src1~3 location
+   decodedInst.lsrc(0) := inst.RS1
+   decodedInst.lsrc(1) := inst.RS2
+-  // src(2) of fma is fs3, src(2) of vector inst is old vd
+-  decodedInst.lsrc(2) := Mux(isFMA, inst.FS3, inst.VD)
++  // A full-group dot uses the second activation register in slot 2.
++  decodedInst.lsrc(2) := Mux(isInt4FullGroup, Cat(inst.RS1(4, 1), 1.U(1.W)),
++    Mux(isFMA, inst.FS3, inst.VD))
+   decodedInst.lsrc(3) := V0_IDX.U
+   decodedInst.lsrc(4) := Vl_IDX.U
+ 
+@@ -914,7 +916,8 @@ class DecodeUnit(implicit p: Parameters) extends XSModule with DecodeUnitConstan
+     (io.fromCSR.illegalInst.cboCF || !HasCMO.B) && (isCboClean || isCboFlush) ||
+     (io.fromCSR.illegalInst.cboI  || !HasCMO.B) && isCboInval ||
+     isAes64ks1iIllegal ||
+-    isAmocasQIllegal
++    isAmocasQIllegal ||
++    (isInt4FullGroup && inst.RS1(0))
+ 
+   private val exceptionVI =
+     io.fromCSR.virtualInst.sfenceVMA  && FuType.FuTypeOrR(decodedInst.fuType, FuType.fence) && decodedInst.fuOpType === FenceOpType.sfence ||
+@@ -1067,7 +1070,7 @@ class DecodeUnit(implicit p: Parameters) extends XSModule with DecodeUnitConstan
+   decodedInst.vpu.isDstMask := isDstMask
+   decodedInst.vpu.isOpMask := isOpMask
+   decodedInst.vpu.isDependOldVd := isVppu || isVecOPF || isVStore || (isDstMask && !isOpMask) || isNarrow || isVlx || isVma || isFof || vstartIsNotZero ||
+-    xiangshan.backend.fu.vector.VdotEncoding.readsOldDestination(inst.ALL)
++    isInt4FullGroup || xiangshan.backend.fu.vector.VdotEncoding.readsOldDestination(inst.ALL)
+   decodedInst.vpu.isWritePartVd := isWritePartVd || isVlm || isVle && emulIsFrac
+   decodedInst.vpu.vstart := io.enq.vstart
+   decodedInst.vpu.isVleff := isFof && inst.NF === 0.U
+diff --git a/src/main/scala/xiangshan/backend/decode/DecodeUnitComp.scala b/src/main/scala/xiangshan/backend/decode/DecodeUnitComp.scala
+index 2b1b62c..4af8f76 100644
+--- a/src/main/scala/xiangshan/backend/decode/DecodeUnitComp.scala
++++ b/src/main/scala/xiangshan/backend/decode/DecodeUnitComp.scala
+@@ -360,7 +360,9 @@ class DecodeUnitComp()(implicit p : Parameters) extends XSModule with DecodeUnit
+       for (i <- 0 until MAX_VLMUL) {
+         csBundle(i).lsrc(0) := src1 + i.U
+         csBundle(i).lsrc(1) := src2 + i.U
+-        csBundle(i).lsrc(2) := dest + i.U
++        csBundle(i).lsrc(2) := Mux(
++          xiangshan.backend.fu.vector.VdotEncoding.int4FullGroupInstruction === latchedInst.instr,
++          latchedInst.lsrc(2), dest + i.U)
+         csBundle(i).ldest := dest + i.U
+         csBundle(i).uopIdx := i.U
+       }
+diff --git a/src/main/scala/xiangshan/backend/decode/VecDecoder.scala b/src/main/scala/xiangshan/backend/decode/VecDecoder.scala
+index affb1fc..a760768 100644
+--- a/src/main/scala/xiangshan/backend/decode/VecDecoder.scala
++++ b/src/main/scala/xiangshan/backend/decode/VecDecoder.scala
+@@ -193,6 +193,7 @@ object VecDecoder extends DecodeConstants {
+     VdotEncoding.int4AccumulateInstruction -> OPIVV(FuType.vimac, VdotEncoding.int4AccOp, T, F, F, src3 = SrcType.vp),
+     VdotEncoding.int4InitializeInstruction -> OPIVV(FuType.vimac, VdotEncoding.int4InitOp, T, F, F, src3 = SrcType.no),
+     VdotEncoding.int4HighAccumulateInstruction -> OPIVV(FuType.vimac, VdotEncoding.int4HighAccOp, T, F, F, src3 = SrcType.vp),
++    VdotEncoding.int4FullGroupInstruction -> OPIVV(FuType.vimac, VdotEncoding.int4FullGroupOp, T, F, F, src3 = SrcType.vp),
+     VdotEncoding.groupedInstruction -> OPIVV(FuType.vimac, VdotEncoding.groupedOp, T, F, F, src3 = SrcType.vp),
+     VdotEncoding.dualAccumulateInstruction -> OPIVV(FuType.vimac, VdotEncoding.dualAccOp, T, F, F, src3 = SrcType.vp),
+     VADD_VV         -> OPIVV(FuType.vialuF, VialuFixType.vadd_vv, T, F, F),
+diff --git a/src/main/scala/xiangshan/backend/fu/vector/Vdot.scala b/src/main/scala/xiangshan/backend/fu/vector/Vdot.scala
+index cff74fd..8499976 100644
+--- a/src/main/scala/xiangshan/backend/fu/vector/Vdot.scala
++++ b/src/main/scala/xiangshan/backend/fu/vector/Vdot.scala
+@@ -25,11 +25,15 @@ object VdotEncoding {
+   val groupedInstruction = BitPat("b000111???????????000?????0001011")
+   def groupedOp = "b100000111".U(9.W)
+ 
++  val int4FullGroupInstruction = BitPat("b001000???????????000?????0001011")
++  def int4FullGroupOp = "b100001000".U(9.W)
++
+   def isPackedInt4(opType: UInt): Bool =
+     opType === int4AccOp || opType === int4InitOp || opType === int4HighAccOp
+-  def initializesAccumulator(opType: UInt): Bool = opType === op || opType === int4InitOp
+-  def usesSixteenTerms(opType: UInt): Bool = opType === rowAccOp || isPackedInt4(opType)
+-  def usesBothLanes(opType: UInt): Bool = opType === dualAccOp || opType === groupedOp || usesSixteenTerms(opType)
++  def initializesAccumulator(opType: UInt): Bool =
++    opType === op || opType === int4InitOp || opType === int4FullGroupOp
++  def requiresVl16(opType: UInt): Bool = opType === rowAccOp || isPackedInt4(opType) || opType === int4FullGroupOp
++  def usesBothLanes(opType: UInt): Bool = opType === dualAccOp || opType === groupedOp || requiresVl16(opType)
+   def isAccumulating(instruction: UInt): Bool =
+     accumulateInstruction === instruction || dualAccumulateInstruction === instruction ||
+       rowAccumulateInstruction === instruction || int4AccumulateInstruction === instruction ||
+@@ -37,7 +41,8 @@ object VdotEncoding {
+   def readsOldDestination(instructionWord: UInt): Bool =
+     isAccumulating(instructionWord) || groupedInstruction === instructionWord
+   def isCustomInstruction(instructionWord: UInt): Bool =
+-    instruction === instructionWord || int4InitializeInstruction === instructionWord || readsOldDestination(instructionWord)
++    instruction === instructionWord || int4InitializeInstruction === instructionWord ||
++      int4FullGroupInstruction === instructionWord || readsOldDestination(instructionWord)
+   def isDot(opType: UInt): Bool = opType === op || opType === accOp || usesBothLanes(opType)
+ }
+ 
+diff --git a/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala b/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
+index f9bcecf..735f508 100644
+--- a/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
++++ b/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
+@@ -55,6 +55,7 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
+   private val stage1IsDot = VdotEncoding.isDot(ctrlVec(1).fuOpType)
+   private val inIsDualAcc = fuOpType === VdotEncoding.dualAccOp
+   private val inIsGroupedDot = fuOpType === VdotEncoding.groupedOp
++  private val inIsInt4FullGroup = fuOpType === VdotEncoding.int4FullGroupOp
+   private val inIsPackedInt4 = VdotEncoding.isPackedInt4(fuOpType)
+   private val inInitializesAccumulator = VdotEncoding.initializesAccumulator(fuOpType)
+   private val packedInt4 = Mux(fuOpType === VdotEncoding.int4HighAccOp, vs2(127, 64), vs2(63, 0))
+@@ -151,7 +152,12 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
+       mod.io.srcType(0)  := typeMod.io.out.vs2Type
+       mod.io.srcType(1)  := typeMod.io.out.vs1Type
+       mod.io.vdType      := typeMod.io.out.vdType
+-      mod.io.vs1         := (if (i == 0) vs1VecUsed(i) else Mux(inIsDualAcc, vs1VecUsed(0), vs1VecUsed(i)))
++      val activation = if (i == 0) vs1VecUsed(i) else Mux(inIsDualAcc, vs1VecUsed(0), vs1VecUsed(i))
++      val rowWeights = VecInit((0 until 8).map { lane =>
++        val term = 8 * i + lane
++        Cat(vs2(64 + 4 * term + 3, 64 + 4 * term), vs2(4 * term + 3, 4 * term))
++      }).asUInt
++      mod.io.vs1 := Mux(inIsInt4FullGroup, rowWeights, activation)
+       // The selected 64-bit half contains sixteen signed weights in nibble order.
+       val packedWeights = packedInt4(32 * i + 31, 32 * i)
+       val signedWeights = VecInit((0 until 8).map { lane =>
+@@ -163,7 +169,10 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
+         val enabled = Mux(vsew === VSew.e16, active16(4 * i + byte / 2), active8(8 * i + byte))
+         Mux(enabled, vs2(64 * i + 8 * byte + 7, 64 * i + 8 * byte), 0.U(8.W))
+       }).asUInt
+-      mod.io.vs2 := Mux(inIsPackedInt4, signedWeights, Mux(inIsGroupedDot, maskedWeights, macVs2))
++      mod.io.vs2 := Mux(inIsInt4FullGroup, activation,
++        Mux(inIsPackedInt4, signedWeights, Mux(inIsGroupedDot, maskedWeights, macVs2)))
++      mod.io.pairedInt4.get := inIsInt4FullGroup
++      mod.io.pairedValue.get := oldVdVecUsed(i)
+       mod.io.oldVd       := Mux(!exchangeVs2Vd, oldVdVecUsed(i), vs2VecUsed(i))
+       mod.io.highHalf    := VimacOpcode.highHalf(opcode)
+       mod.io.isMacc      := VimacOpcode.isMacc(opcode)
+@@ -199,7 +208,7 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
+ 
+   private val outIsDot = VdotEncoding.isDot(outCtrl.fuOpType)
+   private val outUsesBothLanes = VdotEncoding.usesBothLanes(outCtrl.fuOpType)
+-  private val requiredDotVl = Mux(VdotEncoding.usesSixteenTerms(outCtrl.fuOpType), 16.U, 8.U)
++  private val requiredDotVl = Mux(VdotEncoding.requiresVl16(outCtrl.fuOpType), 16.U, 8.U)
+   private val outIsGroupedDot = outCtrl.fuOpType === VdotEncoding.groupedOp
+   private val groupVlMax = Mux(outVecCtrl.vsew === VSew.e16, 8.U(8.W), 16.U(8.W)) << outVecCtrl.vlmul(1, 0)
+   private val fixedDotIllegal = outVecCtrl.vsew =/= 0.U || outVecCtrl.vlmul =/= 0.U ||
+@@ -222,7 +231,13 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
+   }
+   private val groupResult = Mux(outVl === 0.U, outOldVd, Cat(groupWords.reverse))
+   private val fixedDotResult = Cat(0.U(64.W), Mux(outUsesBothLanes, upperDot.io.result(31, 0), 0.U(32.W)), dot.io.result(31, 0))
+-  io.out.bits.res.data := Mux(outIsDot, Mux(outIsGroupedDot, groupResult, fixedDotResult), mgu.io.out.vd)
++  // A lane sums sixteen products in the signed 16-bit range, including +16384.
++  private val fullGroupSum = dot.io.result(15, 0).asSInt +& upperDot.io.result(15, 0).asSInt
++  private val dotResult = MuxCase(fixedDotResult, Seq(
++    outIsGroupedDot -> groupResult,
++    (outCtrl.fuOpType === VdotEncoding.int4FullGroupOp) -> Cat(0.U(96.W), fullGroupSum.pad(32).asUInt)
++  ))
++  io.out.bits.res.data := Mux(outIsDot, dotResult, mgu.io.out.vd)
+   io.out.bits.res.vxsat.get := !outIsDot && (outVxsat & mgu.io.out.active).orR
+   io.out.bits.ctrl.exceptionVec.get(ExceptionNO.illegalInstr) :=
+     Mux(outIsDot, dotIllegal, mgu.io.out.illegal)

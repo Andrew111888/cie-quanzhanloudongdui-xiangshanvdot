@@ -47,6 +47,18 @@
     .word 0x1200000b | (\vs2 << 20) | (\vs1 << 15) | (\vd << 7)
     .endm
 
+    .macro dot4_init vd,vs1,vs2
+    .word 0x1600000b | (\vs2 << 20) | (\vs1 << 15) | (\vd << 7)
+    .endm
+
+    .macro dot4_high vd,vs1,vs2
+    .word 0x1a00000b | (\vs2 << 20) | (\vs1 << 15) | (\vd << 7)
+    .endm
+
+    .macro dot4_group vd,vs1,vs2
+    .word 0x2200000b | (\vs2 << 20) | (\vs1 << 15) | (\vd << 7)
+    .endm
+
     .macro zero_row reg
     vmv.v.i v\reg,0
     .endm
@@ -62,26 +74,49 @@
     # activation halves are allocated, including the zero-padded tail.
     vl2re8.v v8,(a0)
     vl8re8.v v0,(a1)
+#ifdef W4A8_FULL_GROUP
+    .set row,0
+    .rept 8
+    dot4_group %(16 + row),8,%row
+    .set row,row + 1
+    .endr
+    # Each register already holds a full row sum. The integer activation
+    # and weight tails are zero-padded to the complete 32-term group.
+    vsetivli zero,16,e32,m4,ta,ma
+    vnsrl.wi v8,v16,0
+#else
+#ifndef W4A8_FIRST_DOT
     .set row,0
     .rept 8
     zero_row %(16 + row)
     .set row,row + 1
     .endr
+#endif
     .set row,0
     .rept 8
+#ifdef W4A8_FIRST_DOT
+    dot4_init %(16 + row),8,%row
+#else
     dot4 %(16 + row),8,%row
+#endif
     .set row,row + 1
     .endr
     li t3,16
     ble a5,t3,.Ldot_collect
+#ifndef W4A8_HIGH_DOT
     .set row,0
     .rept 8
     slide_row %(24 + row),%row
     .set row,row + 1
     .endr
+#endif
     .set row,0
     .rept 8
+#ifdef W4A8_HIGH_DOT
+    dot4_high %(16 + row),9,%row
+#else
     dot4 %(16 + row),9,%(24 + row)
+#endif
     .set row,row + 1
     .endr
 .Ldot_collect:
@@ -92,6 +127,7 @@
     li t0,32
     vnsrl.wx v8,v16,t0
     vadd.vv v8,v4,v8
+#endif
     accumulate_scaled 4,8,8,12
     bgtz a5,.Ldot_group
     end_tile ffn_project_vdot4,12

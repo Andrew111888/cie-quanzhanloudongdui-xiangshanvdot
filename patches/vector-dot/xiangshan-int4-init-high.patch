@@ -1,0 +1,106 @@
+diff --git a/src/main/scala/xiangshan/backend/decode/VecDecoder.scala b/src/main/scala/xiangshan/backend/decode/VecDecoder.scala
+index 8a7eab6..dde1521 100644
+--- a/src/main/scala/xiangshan/backend/decode/VecDecoder.scala
++++ b/src/main/scala/xiangshan/backend/decode/VecDecoder.scala
+@@ -191,6 +191,8 @@ object VecDecoder extends DecodeConstants {
+     VdotEncoding.accumulateInstruction -> OPIVV(FuType.vimac, VdotEncoding.accOp, T, F, F, src3 = SrcType.vp),
+     VdotEncoding.rowAccumulateInstruction -> OPIVV(FuType.vimac, VdotEncoding.rowAccOp, T, F, F, src3 = SrcType.vp),
+     VdotEncoding.int4AccumulateInstruction -> OPIVV(FuType.vimac, VdotEncoding.int4AccOp, T, F, F, src3 = SrcType.vp),
++    VdotEncoding.int4InitializeInstruction -> OPIVV(FuType.vimac, VdotEncoding.int4InitOp, T, F, F, src3 = SrcType.no),
++    VdotEncoding.int4HighAccumulateInstruction -> OPIVV(FuType.vimac, VdotEncoding.int4HighAccOp, T, F, F, src3 = SrcType.vp),
+     VdotEncoding.dualAccumulateInstruction -> OPIVV(FuType.vimac, VdotEncoding.dualAccOp, T, F, F, src3 = SrcType.vp),
+     VADD_VV         -> OPIVV(FuType.vialuF, VialuFixType.vadd_vv, T, F, F),
+     VSUB_VV         -> OPIVV(FuType.vialuF, VialuFixType.vsub_vv, T, F, F),
+diff --git a/src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala b/src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala
+index 138d232..30acb9e 100644
+--- a/src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala
++++ b/src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala
+@@ -92,8 +92,7 @@ trait BitFieldsVec { this: Riscv32BitInst =>
+ 
+   def isVecArith = {
+     this.OPCODE5Bit === xiangshan.backend.decode.isa.bitfield.OPCODE5Bit.OP_V ||
+-      xiangshan.backend.fu.vector.VdotEncoding.instruction === this.ALL ||
+-      xiangshan.backend.fu.vector.VdotEncoding.isAccumulating(this.ALL)
++      xiangshan.backend.fu.vector.VdotEncoding.isCustomInstruction(this.ALL)
+   }
+ 
+   def isOPIVV = {
+diff --git a/src/main/scala/xiangshan/backend/fu/vector/Vdot.scala b/src/main/scala/xiangshan/backend/fu/vector/Vdot.scala
+index 5d47acd..4d24d5c 100644
+--- a/src/main/scala/xiangshan/backend/fu/vector/Vdot.scala
++++ b/src/main/scala/xiangshan/backend/fu/vector/Vdot.scala
+@@ -17,11 +17,22 @@ object VdotEncoding {
+   def rowAccOp = "b100000011".U(9.W)
+   val int4AccumulateInstruction = BitPat("b000100???????????000?????0001011")
+   def int4AccOp = "b100000100".U(9.W)
+-  def usesSixteenTerms(opType: UInt): Bool = opType === rowAccOp || opType === int4AccOp
++  val int4InitializeInstruction = BitPat("b000101???????????000?????0001011")
++  def int4InitOp = "b100000101".U(9.W)
++  val int4HighAccumulateInstruction = BitPat("b000110???????????000?????0001011")
++  def int4HighAccOp = "b100000110".U(9.W)
++
++  def isPackedInt4(opType: UInt): Bool =
++    opType === int4AccOp || opType === int4InitOp || opType === int4HighAccOp
++  def initializesAccumulator(opType: UInt): Bool = opType === op || opType === int4InitOp
++  def usesSixteenTerms(opType: UInt): Bool = opType === rowAccOp || isPackedInt4(opType)
+   def usesBothLanes(opType: UInt): Bool = opType === dualAccOp || usesSixteenTerms(opType)
+   def isAccumulating(instruction: UInt): Bool =
+     accumulateInstruction === instruction || dualAccumulateInstruction === instruction ||
+-      rowAccumulateInstruction === instruction || int4AccumulateInstruction === instruction
++      rowAccumulateInstruction === instruction || int4AccumulateInstruction === instruction ||
++      int4HighAccumulateInstruction === instruction
++  def isCustomInstruction(instructionWord: UInt): Bool =
++    instruction === instructionWord || int4InitializeInstruction === instructionWord || isAccumulating(instructionWord)
+   def isDot(opType: UInt): Bool = opType === op || opType === accOp || usesBothLanes(opType)
+ }
+ 
+diff --git a/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala b/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
+index 8677000..750a2d5 100644
+--- a/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
++++ b/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
+@@ -54,7 +54,9 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
+   private val inIsDot = VdotEncoding.isDot(fuOpType)
+   private val stage1IsDot = VdotEncoding.isDot(ctrlVec(1).fuOpType)
+   private val inIsDualAcc = fuOpType === VdotEncoding.dualAccOp
+-  private val inIsInt4Acc = fuOpType === VdotEncoding.int4AccOp
++  private val inIsPackedInt4 = VdotEncoding.isPackedInt4(fuOpType)
++  private val inInitializesAccumulator = VdotEncoding.initializesAccumulator(fuOpType)
++  private val packedInt4 = Mux(fuOpType === VdotEncoding.int4HighAccOp, vs2(127, 64), vs2(63, 0))
+   private val inUsesBothLanes = VdotEncoding.usesBothLanes(fuOpType)
+   private val stage1UsesBothLanes = VdotEncoding.usesBothLanes(ctrlVec(1).fuOpType)
+   // Select signed, non-widening e8 multiplication before the vector split.
+@@ -73,13 +75,14 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
+   private val mgu = Module(new Mgu(dataWidth))
+   require(dataWidth == 128 && latency == 2, "vdot requires the 128-bit two-cycle vector MAC slot")
+   private val dot = Module(new VdotProductReduction)
+-  private val accStage1 = RegEnable(Mux(fuOpType === VdotEncoding.op, 0.U(32.W), oldVd(31, 0)),
++  private val accStage1 = RegEnable(Mux(inInitializesAccumulator, 0.U(32.W), oldVd(31, 0)),
+     regEnable(1) && inIsDot)
+   private val accStage2 = RegEnable(accStage1, regEnable(2) && stage1IsDot)
+   dot.io.products := vimacs.head.io.fullProducts.get
+   dot.io.acc := accStage2
+   private val upperDot = Module(new VdotProductReduction)
+-  private val upperAccStage1 = RegEnable(oldVd(63, 32), regEnable(1) && inUsesBothLanes)
++  private val upperAccStage1 = RegEnable(Mux(inInitializesAccumulator, 0.U(32.W), oldVd(63, 32)),
++    regEnable(1) && inUsesBothLanes)
+   private val upperAccStage2 = RegEnable(upperAccStage1, regEnable(2) && stage1UsesBothLanes)
+   upperDot.io.products := vimacs(1).io.fullProducts.get
+   upperDot.io.acc := upperAccStage2
+@@ -135,14 +138,14 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
+       mod.io.srcType(1)  := typeMod.io.out.vs1Type
+       mod.io.vdType      := typeMod.io.out.vdType
+       mod.io.vs1         := (if (i == 0) vs1VecUsed(i) else Mux(inIsDualAcc, vs1VecUsed(0), vs1VecUsed(i)))
+-      // Nibbles in the low 64 bits are ordered from least to most significant.
+-      val packedWeights = vs2(32 * i + 31, 32 * i)
++      // The selected 64-bit half contains sixteen signed weights in nibble order.
++      val packedWeights = packedInt4(32 * i + 31, 32 * i)
+       val signedWeights = VecInit((0 until 8).map { lane =>
+         val weight = packedWeights(4 * lane + 3, 4 * lane)
+         Cat(Fill(4, weight(3)), weight)
+       }).asUInt
+       val macVs2 = Mux(exchangeVs2Vd, oldVdVecUsed(i), vs2VecUsed(i))
+-      mod.io.vs2         := Mux(inIsInt4Acc, signedWeights, macVs2)
++      mod.io.vs2         := Mux(inIsPackedInt4, signedWeights, macVs2)
+       mod.io.oldVd       := Mux(!exchangeVs2Vd, oldVdVecUsed(i), vs2VecUsed(i))
+       mod.io.highHalf    := VimacOpcode.highHalf(opcode)
+       mod.io.isMacc      := VimacOpcode.isMacc(opcode)

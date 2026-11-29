@@ -19,8 +19,7 @@ def check_sources(root, hashes, timed_equivalence):
         actual = digest(root / name)
         if actual == expected:
             continue
-        # Historical microbenchmarks are bound to the original assembly text.
-        # The FFN build adds alternate entries while preserving the timed objects.
+        # Preserve historical results when rebuilds produce identical binaries.
         equivalent = timed_equivalence.get(name, {})
         assert equivalent.get('archived_sha256') == expected, name
         assert equivalent['current_sha256'] == actual, name
@@ -31,7 +30,10 @@ def check_ffn(root):
 
     data = root / 'docs/data'
     receipt = json.loads((data / '前馈子层验证.json').read_text())
-    check_sources(root, receipt['source_sha256'], {})
+    rebuild = json.loads((data / '前馈融合验证.json').read_text())['default_workload_rebuild']
+    assert rebuild['input_sha256'] == receipt['inputs']['input_sha256']
+    fixture_generator = 'scripts/stories_ffn.py'
+    check_sources(root, receipt['source_sha256'], {fixture_generator: rebuild['sources'][fixture_generator]})
     source = data / '前馈子层周期.csv'
     assert digest(source) == receipt['cycles_sha256']
     samples = {}
@@ -65,12 +67,17 @@ def check_ffn(root):
     return equivalent, sum(map(len, samples.values()))
 
 
-def check_fused_ffn(root, vector_dot):
+def check_fused_ffn(root, vector_dot, packed_extension):
     from run_vdot_followup import CHECKPOINT_SHA256
 
     data = root / 'docs/data'
     receipt = json.loads((data / '前馈融合验证.json').read_text())
-    check_sources(root, receipt['source_sha256'], {})
+    equivalence = receipt['default_workload_rebuild']
+    assert equivalence['input_sha256'] == receipt['ffn']['input_sha256']
+    assert equivalence['test_bin_sha256'] == {
+        name: run['sha256']['test.bin'] for name, run in receipt['runs'].items()
+    }
+    check_sources(root, receipt['source_sha256'], equivalence['sources'])
     assert receipt['ffn']['checkpoint_sha256'] == CHECKPOINT_SHA256
     assert receipt['ffn']['group_dots'] == 1072
     assert receipt['model']['name'] == 'MinimalConfig'
@@ -94,7 +101,25 @@ def check_fused_ffn(root, vector_dot):
     assert digest(root / screen['file']) == screen['sha256']
     for name, log in (('previous_vdot4', 'previous.log'), ('fused_rvv', 'rvv.log'), ('fused_vdot4', 'vdot.log')):
         assert screen['source_log_sha256'][log] == receipt['runs'][name]['sha256']['rtl.log']
-    return sum(map(len, samples.values()))
+
+    packed = receipt['packed_projection']
+    check_sources(root, packed['source_sha256'], packed['current_workload_rebuild'])
+    assert packed['rtl_configuration'] == 'MinimalConfig'
+    assert packed['rtl_dirty'] == 0 and packed['rtl_and_nemu_passed']
+    assert packed['fixture']['checkpoint_sha256'] == CHECKPOINT_SHA256
+    assert packed['fixture']['group_dots'] == receipt['ffn']['group_dots']
+    runs = {run['case']: run for run in packed['results']}
+    assert len(runs) == len(packed['results']) == 5
+    assert set(runs) == {'baseline', 'first', 'high', 'both', 'rvv'}
+    assert packed['rebuilt_binary_sha256'] == {name: run['binary_sha256'] for name, run in runs.items()}
+    for name, run in runs.items():
+        assert packed_extension['build_source']['XiangShan'].startswith(run['core']), name
+        assert run['marker'] == 'FFN_PASS,64,172,3974066088'
+        values = run['cycles']
+        assert len(values) == 5 and min(values) > 0 and statistics.median(values) == run['median']
+    assert runs['baseline']['binary_sha256'] == receipt['runs']['fused_vdot4']['sha256']['test.bin']
+    assert runs['rvv']['binary_sha256'] == receipt['runs']['fused_rvv']['sha256']['test.bin']
+    return sum(map(len, samples.values())), sum(len(run['cycles']) for run in runs.values())
 
 
 def check_vector_dot(root, extension, timed_equivalence):
@@ -127,6 +152,84 @@ def check_vector_dot(root, extension, timed_equivalence):
         assert digest(root / picture['file']) == picture['sha256'], picture['file']
     assert receipt['fu_mapping']['same_external_ports']
     return len(samples)
+
+
+def check_dot_extensions(root, manifest):
+    receipt = json.loads((root / 'docs/data/向量点积扩展.json').read_text())
+    packed = receipt['packed_projection_extension']
+    grouped = receipt['grouped_extension']
+    assert packed['build_source'] == manifest['int4-init-high']['build_source']
+    assert grouped['build_source'] == manifest['grouped']['build_source']
+    check_sources(root, packed['software_sha256'], {})
+    check_sources(root, grouped['software_sha256'], {})
+    row = packed['result']
+    assert packed['build_source']['XiangShan'].startswith(row['core'])
+    assert row['self_check'] == 'W4A8_FAST_PASS cases=390 faults=6 failure=0'
+    cases = {row['case']: row for row in grouped['results']}
+    assert len(cases) == len(grouped['results']) == 8
+    for shape in range(8):
+        row = cases[f'grouped-{shape}']
+        assert grouped['build_source']['XiangShan'].startswith(row['core'])
+        assert row['self_check'] == f'VDOT_GROUPED_PASS cases=36 faults={5 if shape == 0 else 0}'
+    regression = grouped['regression']
+    check_sources(root, regression['source_sha256'], {})
+    assert regression['packed_steps']['self_check'] == packed['result']['self_check']
+    assert regression['packed_steps']['sha256']['test.bin'] == packed['result']['sha256']['test.bin']
+    for parent in (*packed['parent_comparison'].values(), grouped['parent']):
+        assert parent['harness_sha256'] == digest(root / 'verification/vdot_parent.cpp')
+        assert [row['exit_status'] for row in parent['results']] == [0, 0] + [1] * 11
+
+
+def check_full_group(root, extension):
+    data = root / 'docs/data'
+    projection = json.loads((data / '前馈融合验证.json').read_text())['full_group_projection']
+    dot = json.loads((data / '向量点积扩展.json').read_text())['full_group_extension']
+    assert projection['build_source'] == dot['build_source'] == extension['build_source']
+    assert projection['rtl_config'] == 'MinimalConfig'
+    assert dot['difftest']['emu_sha256'] == projection['artifacts']['emu']
+
+    check_sources(root, projection['source_sha256'], {})
+    check_sources(root, dot['difftest']['software_sha256'], {})
+    compatibility = dot['compatibility']
+    check_sources(root, compatibility['grouped_software_sha256'], {})
+    check_sources(root, compatibility['regression_source_sha256'], {})
+    [result] = dot['difftest']['results']
+    assert result['self_check'] == 'W4A8_GROUP_PASS cases=408 faults=6 failure=0'
+    assert len(compatibility['grouped']) == 8 and len(compatibility['rvv_and_fixed']) == 4
+    for run in [result, *compatibility['grouped'], *compatibility['rvv_and_fixed']]:
+        assert extension['build_source']['XiangShan'].startswith(run['core'])
+    parent = dot['parent']
+    assert parent['harness_sha256'] == digest(root / 'verification/vdot_parent.cpp')
+    assert [run['exit_status'] for run in parent['results']] == [0, 0] + [1] * 11
+
+    wave = dot['waveform']
+    assert wave['probe_sha256'] == digest(root / 'verification/vdot4_full_group_wave.cpp')
+    assert wave['latency_cycles'] == 2 and wave['result'] == 32768
+    assert wave['term_pair'] == 2048 and wave['lane_sums'] == [16384, 16384]
+    terminal = projection['terminal_screenshot']
+    for figure in (wave, terminal):
+        assert digest(root / figure['file']) == figure['sha256']
+    assert sorted(terminal['source_log_sha256'].values()) == sorted(
+        projection['inputs']['1']['runs'][mode]['sha256']['rtl.log']
+        for mode in ('both', 'full-group', 'rvv'))
+
+    expected = {'1': {'baseline', 'first', 'high', 'both', 'full-group', 'rvv'},
+                '2': {'both', 'full-group'}, '127': {'both', 'full-group'}}
+    assert projection['inputs'].keys() == expected.keys()
+    count = 0
+    for token, entry in projection['inputs'].items():
+        assert entry['fixture']['token'] == int(token) and entry['fixture']['group_dots'] == 1072
+        assert entry['runs'].keys() == expected[token]
+        assert len({run['self_check'] for run in entry['runs'].values()}) == 1
+        for run in entry['runs'].values():
+            assert extension['build_source']['XiangShan'].startswith(run['core'])
+            [measurement] = run['measurements']
+            values = measurement['cycles']
+            assert len(values) == 5 and min(values) > 0
+            assert run['median_cycles'] == statistics.median(values)
+            assert run['cycle_range'] == [min(values), max(values)]
+            count += len(values)
+    return count
 
 
 def check_followup(root, extension, timed_equivalence):
@@ -369,8 +472,11 @@ def check(root):
     for path in (root / 'scripts').glob('*.py'):
         ast.parse(path.read_text(), filename=str(path))
     timed_equivalence, ffn_samples = check_ffn(root)
-    fused_ffn_samples = check_fused_ffn(root, manifest['vector_dot'])
+    fused_ffn_samples, packed_projection_samples = check_fused_ffn(
+        root, manifest['vector_dot'], manifest['dot_extensions']['int4-init-high'])
     vector_dot_samples = check_vector_dot(root, manifest['vector_dot'], timed_equivalence)
+    check_dot_extensions(root, manifest['dot_extensions'])
+    full_group_samples = check_full_group(root, manifest['dot_extensions']['int4-full-group'])
     followup_samples = check_followup(root, manifest['vector_dot'], timed_equivalence)
     return {'status': 'passed', 'rtl_modules': len(rtl['modules']), 'basic_cases': 6,
             'random_input_groups': 1000, 'performance_samples': 180, 'exception_cases': 48,
@@ -380,7 +486,9 @@ def check(root):
             'packed_weight_performance_samples': vector_dot_samples,
             'followup_performance_samples': followup_samples,
             'ffn_performance_samples': ffn_samples,
-            'fused_ffn_performance_samples': fused_ffn_samples}
+            'fused_ffn_performance_samples': fused_ffn_samples,
+            'packed_projection_performance_samples': packed_projection_samples,
+            'full_group_performance_samples': full_group_samples}
 
 
 if __name__ == '__main__':
