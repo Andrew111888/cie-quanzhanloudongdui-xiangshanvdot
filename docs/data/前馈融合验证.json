@@ -1,0 +1,124 @@
+{
+  "model": {
+    "name": "MinimalConfig",
+    "sha256": "8b6220217cd62663d46f6aae76c6a10f7057e96fdc736b3e22e0e0d26e202aa7"
+  },
+  "compiler": "riscv64-unknown-elf-gcc (gc891d8dc23e) 13.2.0",
+  "ffn": {
+    "checkpoint_sha256": "b0a507e7ad0f626624f17112325e66691f9076d622e1d3274d103d00299f2696",
+    "layer": 0,
+    "token": 1,
+    "position": 0,
+    "shapes": {
+      "w1": [
+        172,
+        64
+      ],
+      "w3": [
+        172,
+        64
+      ],
+      "w2": [
+        64,
+        172
+      ]
+    },
+    "weight_group": 32,
+    "tile_rows": 8,
+    "group_dots": 1072,
+    "max_abs_quantization_error": 0.17392337322235107,
+    "relative_l2_quantization_error": 0.07001325800262181,
+    "input_sha256": "d93ff9fe3f00ef654c0406f69e81feacaafe777198f63d612f80edab2549921b"
+  },
+  "nemu_sha256": "e4da75355c30a9206b6d17b7fd8c6c7768530568f58e39dc37934587efc4edb2",
+  "reference_sha256": "e93b4cbe878229920d7ecf4fce0019b009df3fee924218090fcfdadcdba32266",
+  "flash_sha256": "12b791f69e01db906377cac6d6b15c4cce7cd09c226515f181f7687186f786bd",
+  "source_sha256": {
+    "examples/gemv_int4.S": "eed57337fb41c780b530a1344bc8d5348238ff597789b3fe0d5cf80f05441ab2",
+    "examples/gemv_segmented.S": "1b3677bd2085d36bf83aa63ab1e44337a6a49383de849ff6ace624e7e2c7b6d3",
+    "examples/stories_ffn_fused.c": "8ae134005a86b367a496bf1b9edf08ce05ee739eeaaadf04f5decc38a5bcdb39",
+    "scripts/acc_benchmark_common.py": "06623996053b59c63984c7f79609821319ca096494d262d0b3c29278f449863d",
+    "scripts/run_stories_ffn.py": "f7d36286a7ef3bf66ec150cfc2939e820a797b6ed4fdd732bd09f633d503b206",
+    "scripts/run_vdot_followup.py": "44bf6cc83f9982574d3287cc84a12b6f2eaf5b1126180f7269d4fe6fca30882c",
+    "scripts/run_vdot_peer.py": "ef44939078ae948025c95dbd4094d955b3c204c517f56a06493afef1406a364b",
+    "scripts/run_vector_dot.py": "7a720c9556a1a3144764a175ce3676d7d6d45d33dcf33225c031ba513ccd3a97",
+    "scripts/stories_ffn.py": "97090846cdccdfe0ae9c19a45172697115d19ca1a6b5178f4f916c39ba76832f",
+    "workloads/console.h": "d104a747b9592229154b5696854b7df63f45e647acfad39888573d8c31f7ed58",
+    "workloads/link.ld": "1c6dd14937e88ae5e5ea0fa95cd3b4abfe9b0c3121caa9c8b1605380cdfd5d8a",
+    "workloads/start.S": "3c8cc301c699d2e2eb2a605353b5f91b3f2d9e03f723f7e2ef5d9ff1da2a7883",
+    "examples/stories_ffn_activation.c": "9cabd7dbde2f968015113b7482e43fc0700848e5aeb7e442571671224da16c6c",
+    "examples/stories_ffn_projection.S": "79f1657149a9898935282b06f3b0be533b72d87fa836a646f1a38edfe7433d7f"
+  },
+  "runs": {
+    "previous_vdot4": {
+      "core": "113982a74c",
+      "check": "FFN_PASS,64,172,3974066088",
+      "rtl_exit": 0,
+      "nemu_exit": 0,
+      "difftest": true,
+      "median_cycles": 59313,
+      "minmax": [
+        59129,
+        60153
+      ],
+      "sha256": {
+        "test.bin": "27d946506fcf8aa548a6b0646ee7518e67e94009e518a3110366817e7cf46f4b",
+        "test.dis": "7d53ca74c3e633b4757efcbbfb7d955186dc23de4565b8bf8f9e0e7f2e14fadb",
+        "nemu.log": "5b4535b2c7113faf8b7ad310a32b32f5c9bef6ecb439c3bbe6f89ebcec7baf29",
+        "rtl.log": "2d566f4d67fa467f37a50445dd4968f7c1006fdde1225e2a4aba93ae52aead2a"
+      }
+    },
+    "fused_rvv": {
+      "core": "113982a74c",
+      "check": "FFN_PASS,64,172,3974066088",
+      "rtl_exit": 0,
+      "nemu_exit": 0,
+      "difftest": true,
+      "median_cycles": 24622,
+      "minmax": [
+        24573,
+        24857
+      ],
+      "sha256": {
+        "test.bin": "982ae9cfe8166d09afe6899086998ab329c88570d515fc9b8d07eb267f76fdd6",
+        "test.dis": "27a9ff0aa89a5a9229d43bb84651d15a16ce3d01e86fd7ba6c9c6dc6991232ff",
+        "nemu.log": "64735d12303f9589387ad57f7dee5227dcbe4b48c00ecb88cd22d500ab3523cc",
+        "rtl.log": "3bc0c29ddf02489107aece4d2671d47d29afe9775ceee8650e27aed5c36df3f8"
+      }
+    },
+    "fused_vdot4": {
+      "core": "113982a74c",
+      "check": "FFN_PASS,64,172,3974066088",
+      "rtl_exit": 0,
+      "nemu_exit": 0,
+      "difftest": true,
+      "median_cycles": 18207,
+      "minmax": [
+        18101,
+        18281
+      ],
+      "sha256": {
+        "test.bin": "1b1adb7b4a86f4fad3c1554a51e56cb25f1e6a145be33f5e982fd72d85861712",
+        "test.dis": "0b319f60f767aea3422094e60da5024a85111d11cbdd54e7cf6a0f51e500fb8a",
+        "nemu.log": "f8df49ab5b94c2cfc666084ab66ca701b0cccd0371322c0d6d2b5233240c2633",
+        "rtl.log": "131a9209760404ca121702eb65d436d2aad0626f0bee15c500c0ce82a31e0653"
+      }
+    }
+  },
+  "terminal_logs": {
+    "previous.log": "2d566f4d67fa467f37a50445dd4968f7c1006fdde1225e2a4aba93ae52aead2a",
+    "rvv.log": "3bc0c29ddf02489107aece4d2671d47d29afe9775ceee8650e27aed5c36df3f8",
+    "vdot.log": "131a9209760404ca121702eb65d436d2aad0626f0bee15c500c0ce82a31e0653"
+  },
+  "cycles_sha256": "8f646c3dac4fc6489022a4b39458941560c6136bcf427e39bd170b3483fb3893",
+  "terminal_screenshot": {
+    "file": "docs/figures/ffn-fused-terminal.png",
+    "sha256": "78f48d819fe74b70ee5463908f85f2ac371c07f2b1da47618542161e514e2042",
+    "method": "Ghostty window captured on the local GNOME desktop with the user theme",
+    "source_log_sha256": {
+      "previous.log": "2d566f4d67fa467f37a50445dd4968f7c1006fdde1225e2a4aba93ae52aead2a",
+      "rvv.log": "3bc0c29ddf02489107aece4d2671d47d29afe9775ceee8650e27aed5c36df3f8",
+      "vdot.log": "131a9209760404ca121702eb65d436d2aad0626f0bee15c500c0ce82a31e0653"
+    }
+  }
+}

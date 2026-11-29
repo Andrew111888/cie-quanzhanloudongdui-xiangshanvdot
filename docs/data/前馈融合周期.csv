@@ -1,0 +1,16 @@
+implementation,repeat,cycles
+previous_vdot4,1,60153
+previous_vdot4,2,59511
+previous_vdot4,3,59313
+previous_vdot4,4,59272
+previous_vdot4,5,59129
+fused_rvv,1,24857
+fused_rvv,2,24584
+fused_rvv,3,24573
+fused_rvv,4,24622
+fused_rvv,5,24622
+fused_vdot4,1,18274
+fused_vdot4,2,18281
+fused_vdot4,3,18207
+fused_vdot4,4,18109
+fused_vdot4,5,18101

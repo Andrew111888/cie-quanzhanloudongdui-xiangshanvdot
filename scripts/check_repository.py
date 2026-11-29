@@ -65,6 +65,38 @@ def check_ffn(root):
     return equivalent, sum(map(len, samples.values()))
 
 
+def check_fused_ffn(root, vector_dot):
+    from run_vdot_followup import CHECKPOINT_SHA256
+
+    data = root / 'docs/data'
+    receipt = json.loads((data / '前馈融合验证.json').read_text())
+    check_sources(root, receipt['source_sha256'], {})
+    assert receipt['ffn']['checkpoint_sha256'] == CHECKPOINT_SHA256
+    assert receipt['ffn']['group_dots'] == 1072
+    assert receipt['model']['name'] == 'MinimalConfig'
+    cycles = data / '前馈融合周期.csv'
+    assert digest(cycles) == receipt['cycles_sha256']
+    samples = {}
+    with cycles.open() as stream:
+        for row in csv.DictReader(stream):
+            samples.setdefault(row['implementation'], []).append((int(row['repeat']), int(row['cycles'])))
+    assert set(samples) == set(receipt['runs']) == {'previous_vdot4', 'fused_rvv', 'fused_vdot4'}
+    for name, rows in samples.items():
+        assert sorted(repeat for repeat, _ in rows) == list(range(1, 6)), name
+        values = [value for _, value in rows]
+        run = receipt['runs'][name]
+        assert min(values) > 0 and statistics.median(values) == run['median_cycles']
+        assert [min(values), max(values)] == run['minmax']
+        assert run['rtl_exit'] == run['nemu_exit'] == 0 and run['difftest']
+        assert run['check'] == 'FFN_PASS,64,172,3974066088'
+        assert vector_dot['tested']['XiangShan'].startswith(run['core'])
+    screen = receipt['terminal_screenshot']
+    assert digest(root / screen['file']) == screen['sha256']
+    for name, log in (('previous_vdot4', 'previous.log'), ('fused_rvv', 'rvv.log'), ('fused_vdot4', 'vdot.log')):
+        assert screen['source_log_sha256'][log] == receipt['runs'][name]['sha256']['rtl.log']
+    return sum(map(len, samples.values()))
+
+
 def check_vector_dot(root, extension, timed_equivalence):
     from run_vector_dot import summarize
 
@@ -337,6 +369,7 @@ def check(root):
     for path in (root / 'scripts').glob('*.py'):
         ast.parse(path.read_text(), filename=str(path))
     timed_equivalence, ffn_samples = check_ffn(root)
+    fused_ffn_samples = check_fused_ffn(root, manifest['vector_dot'])
     vector_dot_samples = check_vector_dot(root, manifest['vector_dot'], timed_equivalence)
     followup_samples = check_followup(root, manifest['vector_dot'], timed_equivalence)
     return {'status': 'passed', 'rtl_modules': len(rtl['modules']), 'basic_cases': 6,
@@ -346,7 +379,8 @@ def check(root):
             'mixed_control_custom_commits': 200 if supplement_path.exists() else 0,
             'packed_weight_performance_samples': vector_dot_samples,
             'followup_performance_samples': followup_samples,
-            'ffn_performance_samples': ffn_samples}
+            'ffn_performance_samples': ffn_samples,
+            'fused_ffn_performance_samples': fused_ffn_samples}
 
 
 if __name__ == '__main__':
